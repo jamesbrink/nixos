@@ -11,6 +11,34 @@ describes the job; this page is the host side. When James needs the desktop,
 desk mode stops these runners after their current job (and everything else
 Quantierra runs here): [factory-desk.md](factory-desk.md).
 
+## ci-light runners (the static job)
+
+The same module runs two small runners, `hal9000-ci-light-1` and `-2`, with
+the label `ci-light`. They take the Rust repo's `static` job (`check-all
+static`: fmt, treefmt, budgets, arch-lint, the tooling tests; about a minute,
+no compile, no database). Until 2026-11-29 `ci-light` lived only on the AWS
+pool hosts, so with the pool at zero `static` had no runner at all and pull
+requests sat queued for hours (James: "every host should have a static runner
+as well where it can"). The pool still carries `ci-light` when it is up.
+
+- Own user `github-runner-light`, work dirs under
+  `/var/lib/github-runner-light-work`: no access to the qre-rust cache dataset
+  (its green-tree markers let a push to main skip the `rust` job).
+- Capped at 4 CPUs (`CPUQuota=400%`, `CPUWeight=50`) and 8 GiB each: a burst
+  of merge-train runs never crowds the desktop.
+- No tailnet (`IPAddressDeny`), as for qre-rust. `nix develop .#ci` uses the
+  same store paths the qre-rust jobs already keep, so there is nothing to
+  pre-fetch.
+- Own registration token file, `/etc/github-runner/quantierra-ci-light.token`
+  (root 0600; a one-hour registration token is enough, as below), so
+  replacing it never re-registers the qre-rust runners. Desk mode stops them
+  with the others.
+
+```sh
+gh api -X POST /orgs/quantierra/actions/runners/registration-token --jq .token \
+  | ssh root@hal9000 'install -m 0600 -o root -g root /dev/stdin /etc/github-runner/quantierra-ci-light.token'
+```
+
 ## Hand-provisioned pieces
 
 Two things are not in Nix, on purpose:
@@ -46,7 +74,7 @@ Two things are not in Nix, on purpose:
 ## Checks
 
 ```sh
-systemctl status github-runner-qre-rust-1 github-runner-qre-rust-2
+systemctl status github-runner-qre-rust-1 github-runner-qre-rust-2 github-runner-ci-light-1 github-runner-ci-light-2
 gh api orgs/quantierra/actions/runners --jq '.runners[] | select(.name | startswith("hal9000")) | "\(.name) \(.status) busy=\(.busy)"'
 sudo zfs list storage-fast/qre-ci
 ```

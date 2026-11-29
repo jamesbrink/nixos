@@ -32,6 +32,8 @@ let
   ghUnits = [
     "github-runner-qre-rust-1"
     "github-runner-qre-rust-2"
+    "github-runner-ci-light-1"
+    "github-runner-ci-light-2"
   ];
   runnerUser = "factory-runner";
   runnerHome = config.users.users.${runnerUser}.home;
