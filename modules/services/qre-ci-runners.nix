@@ -160,7 +160,13 @@ in
       user = lightUser;
       group = lightUser;
       workDir = "${lightWork}/${n}";
-      extraPackages = runnerPackages;
+      # static's tooling tests use pgrep (scripts/pgenv_test.py); the pool's
+      # ci-light lanes carry procps and gnupg too (quantierra/infra
+      # build-host-pool-ci.nix). Light only: the qre-rust units stay as they are.
+      extraPackages = runnerPackages ++ [
+        pkgs.procps
+        pkgs.gnupg
+      ];
       serviceOverrides = noTailnet // {
         # The nix daemon socket wants the real uid, as for qre-rust.
         PrivateUsers = false;
