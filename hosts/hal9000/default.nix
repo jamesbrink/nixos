@@ -705,6 +705,14 @@ in
         "qwen3.8-flash-next-q2_0" = catalog.ista-q2_0 // {
           port = 18083;
         };
+        # OrcaRouter's uncensored (abliterated) fine-tune, NeosQ's quant in
+        # Unsloth's UD-Q4_K_XL layout: the same tensor types and sizes as
+        # qwen3.8-flash-next-ud-q4_k_xl, so the same settings; its own files
+        # and pack (111.3 GB). Shared base MTP head and vision projector.
+        # Port and file pin match plato (infosys/hpserver).
+        "qwen3.8-flash-next-orca-ud-q4_k_xl" = catalog.neosq-orca-ud-q4_k_xl // {
+          port = 18085;
+        };
       };
     # Data lives on the root SSD (Corsair MP600/ext4), /var/lib/strata.
     # Desktop GPU clients observed 2026-10-09: chrome 120, mpv 469, swayosd 12 MiB.

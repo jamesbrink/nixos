@@ -4,12 +4,13 @@
 total: 125B MoE with 6B active per token, a 51B n-gram/PLE table and a 4B MTP
 head) on the RTX 4090 by keeping hot experts in VRAM, a bounded set in RAM and
 the rest memory-mapped from the root SSD. Every model below is the original
-(non-fine-tuned) model; the earlier Orca fine-tunes were retired on 2026-11-03
-(history: [strata-orca.md](strata-orca.md)).
+(non-fine-tuned) model except `qwen3.8-flash-next-orca-ud-q4_k_xl`, OrcaRouter's
+uncensored fine-tune (added back 2026-12-02); the earlier Orca IQ3_XXS/Q4_K_M
+builds were retired on 2026-11-03 (history: [strata-orca.md](strata-orca.md)).
 
 ## Models
 
-All three share the llama-swap endpoint `http://hal9000:8080/v1`; only one is
+All four share the llama-swap endpoint `http://hal9000:8080/v1`; only one is
 resident at a time, so switching reloads and drops the prompt cache.
 
 | llama-swap ID (OMP role)                                 | Files                                | Port  | Upstream rating             |
@@ -17,9 +18,21 @@ resident at a time, so switching reloads and drops the prompt cache.
 | `qwen3.8-flash-next-q2_0` (`@flash-q2`, hal9000 default) | ISTA-DASLab GSQ-RCO Q2_0, 66.4 GB    | 18083 | fastest, good               |
 | `qwen3.8-flash-next-iq3_xxs` (`@flash-iq3`)              | ISTA-DASLab GSQ-RCO IQ3_XXS, 75.8 GB | 18081 | slower, great               |
 | `qwen3.8-flash-next-ud-q4_k_xl` (`@flash-q4`)            | Unsloth UD-Q4_K_XL, 111.3 GB         | 18082 | 4-bit, between IQ3_S and Q5 |
+| `qwen3.8-flash-next-orca-ud-q4_k_xl` (`@orca`)           | NeosQ Orca UD-Q4_K_XL, 111.3 GB      | 18085 | uncensored fine-tune        |
 
 ISTA's second shard (the 28.8 GB PLE table) is identical in every ISTA size;
 provisioning hard-links it instead of downloading it again.
+
+The Orca model is NeosQ's quantization of
+`orcarouter/Qwen3.8-Flash-Next-Uncensored` (BF16) with Unsloth's UD-Q4_K_XL
+per-tensor type table and imatrix, so its experts and IQ4_NL PLE table (in
+shard 1) match `qwen3.8-flash-next-ud-q4_k_xl` byte-for-byte in type and size,
+and it runs with the same settings. Orca's own GGUFs do not run on Strata
+0.2.16 (Q5_0 down experts or PLE tables); see the catalog comment. It uses the
+shared base-model MTP head and vision projector (NeosQ's Orca MTP draft and
+mmproj are unused; try them if draft acceptance is poor). Its chat template is
+Orca's original Qwen one: efforts low/medium/xhigh only, the system message
+must come first, no developer role.
 
 ## Configuration
 
