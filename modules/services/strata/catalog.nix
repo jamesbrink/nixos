@@ -86,4 +86,36 @@ in
       }
     ];
   };
+
+  # OrcaRouter's abliterated fine-tune (orcarouter/Qwen3.8-Flash-Next-Uncensored,
+  # Apache-2.0, BF16) quantized by NeosQ with Unsloth's UD-Q4_K_XL per-tensor type
+  # table and public imatrix. Its GGUF headers (checked 2026-12-02) carry the
+  # same tensor types and 71.7 GiB of routed experts as unsloth-ud-q4_k_xl, so it
+  # runs wherever that does, the split engine included. Orca's own quants do not
+  # on Strata 0.2.16: Q4_K_S/Q4_K_M have Q5_0 down experts (no kernel), the split
+  # engine reads only an IQ4_NL or Q8_0 PLE table (Q5_K_M's is Q5_1), and Q8_0's
+  # 120 GiB of experts do not fit the split engine's VRAM. Three shards; the
+  # first holds the PLE table. Chat template: Orca's (the original Qwen one).
+  neosq-orca-ud-q4_k_xl = {
+    url = "https://huggingface.co/NeosQ/Qwen3.8-Flash-Next-Uncensored-UD-Q4_K_XL/resolve/c428c1cb9ff33a8c7f03b89f0910ed764b493be0";
+    packArgs = [ "--compat-bf16" ];
+    pleShard = 0;
+    shards = [
+      {
+        file = "Qwen3.8-Flash-Next-Uncensored-UD-Q4_K_XL-00001-of-00003.gguf";
+        sha256 = "b4e60f847648f76b2a09b4c18349086e235355277a9c327d11addee7a2b13e96";
+        size = 44881867360;
+      }
+      {
+        file = "Qwen3.8-Flash-Next-Uncensored-UD-Q4_K_XL-00002-of-00003.gguf";
+        sha256 = "c74298811a3bb3585c162e049c04d6c67b2f9172370fc5cc76baccee798b9038";
+        size = 44425001888;
+      }
+      {
+        file = "Qwen3.8-Flash-Next-Uncensored-UD-Q4_K_XL-00003-of-00003.gguf";
+        sha256 = "3d95cd180e9b86b5cfab6bf4181a0491d8193a0bfdcb74a351856465e44516a4";
+        size = 22027784320;
+      }
+    ];
+  };
 }
