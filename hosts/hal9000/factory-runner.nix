@@ -30,6 +30,8 @@ let
     remoteCache = "/storage-fast/qre-remote";
   };
   envDir = "/etc/${user}";
+  updates = "/var/lib/factory-worker-image";
+  updater = "${updates}/image-update.sh";
   podman = lib.getExe config.virtualisation.podman.package;
   image = "localhost/factory-runner:current";
   devdb = "100.108.165.3";
@@ -62,6 +64,7 @@ in
 
   systemd.tmpfiles.rules = [
     "d ${envDir} 0700 root root -"
+    "d ${updates} 0700 root root -"
   ];
 
   systemd.services =
@@ -89,13 +92,17 @@ in
         HOME = home;
         XDG_RUNTIME_DIR = runtime;
         DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtime}/bus";
+        FACTORY_LANE_IMAGE = image;
       };
       serviceConfig = {
         User = user;
         Group = user;
         Delegate = true;
-        EnvironmentFile = "-${envDir}/${unit}.env";
-        ExecCondition = "${podman} image exists ${image}";
+        EnvironmentFile = [
+          "-${envDir}/${unit}.env"
+          "-${updates}/${unit}.env"
+        ];
+        ExecCondition = "${podman} image exists ${"$"}{FACTORY_LANE_IMAGE}";
         ExecStart = lib.concatStringsSep " " [
           "${podman} run --rm --replace --pull=never --cap-add NET_ADMIN --name ${unit}"
           # Leave about 34 GiB and 20 CPU equivalents outside the two overflow workers.
@@ -103,9 +110,10 @@ in
           "--dns 1.1.1.1 --add-host devdb.factory.internal:${devdb}"
           "--volume ${unit}-state:/var/lib/factory-runner --volume ${cache}:/cache"
           "--env FACTORY_RUNNER_NAME=${lib.removePrefix "factory-runner-" unit} --env FACTORY_REGISTRATION_TOKEN"
+          "--env FACTORY_RUNNER_IMAGE_BOOT"
           "--env FACTORY_URL=https://workers.factory.myquantierra.com:8443"
           "--env FACTORY_RUNNER_EGRESS=filter --env FACTORY_RUNNER_EGRESS_ALLOW=${devdb}:5432"
-          image
+          "${"$"}{FACTORY_LANE_IMAGE}"
         ];
         ExecStop = "${podman} stop -t 100 --ignore ${unit}";
         KillMode = "mixed";
@@ -118,6 +126,43 @@ in
         TimeoutStopSec = 120;
       };
     })
+    // lib.listToAttrs (
+      map (unit: {
+        name = "${unit}-image";
+        value = {
+          description = "Safely update the worker image for ${unit}";
+          after = [ manager ];
+          unitConfig.ConditionPathExists = updater;
+          path = [
+            config.virtualisation.podman.package
+          ]
+          ++ (with pkgs; [
+            bash
+            coreutils
+            curl
+            gnugrep
+            gawk
+            jq
+            systemd
+            util-linux
+          ]);
+          serviceConfig = {
+            Type = "oneshot";
+            TimeoutStartSec = "40min";
+            Nice = 19;
+            IOSchedulingClass = "idle";
+            UMask = "0077";
+            ExecStart = lib.concatStringsSep " " [
+              "${pkgs.bash}/bin/bash ${updater}"
+              (lib.removePrefix "factory-runner-" unit)
+              unit
+              "${home}/.local/share/containers/storage/volumes/${unit}-state/_data/credential.json"
+              "${updates}/${unit}.env ${updates} system"
+            ];
+          };
+        };
+      }) units
+    )
     // {
       factory-runner-cache-prune = {
         description = "Prune idle factory card caches and remote-test build targets";
@@ -211,12 +256,25 @@ in
       };
     };
 
-  systemd.timers.factory-runner-cache-prune = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "*-*-* 04:30:00";
-      Persistent = true;
-      RandomizedDelaySec = "15m";
+  systemd.timers =
+    lib.listToAttrs (
+      map (unit: {
+        name = "${unit}-image";
+        value.timerConfig = {
+          OnBootSec = "3min";
+          OnUnitInactiveSec = "2min";
+          RandomizedDelaySec = "45s";
+        };
+      }) units
+    )
+    // {
+      factory-runner-cache-prune = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "*-*-* 04:30:00";
+          Persistent = true;
+          RandomizedDelaySec = "15m";
+        };
+      };
     };
-  };
 }
