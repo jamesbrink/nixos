@@ -75,3 +75,12 @@ If `factory-desk` itself misbehaves: `sudo systemctl stop factory-desk-sync`,
 `sudo rm -rf /var/lib/factory-desk/local /run/factory-desk`, remove
 `~jamesbrink/.config/qre-remote.env` if its first line is the factory-desk
 marker, `sudo systemctl stop factory-desk-hold`, then start the units above.
+
+### Worker image maintenance
+
+The image timers use the common `factory-worker-setup/workers/image-update.sh`
+helper. After the factory canary passes, install the reviewed helper at
+`/var/lib/factory-worker-image/image-update.sh` (root-owned, mode 0755), deploy
+the hal9000 configuration, and authorize these two registrations in the hub.
+The generated services run Podman as the existing rootless `factory-runner`
+user. The timers skip updates until the hub approves a digest for a lane.

@@ -260,10 +260,13 @@ in
     lib.listToAttrs (
       map (unit: {
         name = "${unit}-image";
-        value.timerConfig = {
-          OnBootSec = "3min";
-          OnUnitInactiveSec = "2min";
-          RandomizedDelaySec = "45s";
+        value = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnBootSec = "3min";
+            OnUnitInactiveSec = "2min";
+            RandomizedDelaySec = "45s";
+          };
         };
       }) units
     )
