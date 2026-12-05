@@ -792,7 +792,7 @@ in
   # Only one model is resident at a time (no groups); requesting another swaps.
   # Each model pins its own binary: Bonsai needs the PrismML fork
   # (overlays/llama-cpp-prism.nix) until its ternary kernels land upstream;
-  # future stock-GGUF models can use pkgs.llama-cpp the same way.
+  # Qwen4 needs mainline llama.cpp (overlays/llama-cpp-mainline.nix).
   # GGUFs live on storage-fast/llm (recordsize=1M). `-lm none` (no mmap)
   # reads weights straight into VRAM instead of pinning a copy in ARC.
   #
@@ -912,6 +912,33 @@ in
           "--image-min-tokens 1024"
           "-c ${toString qwen38ContextTokens} -ctk ${qwen38KvType} -ctv ${qwen38KvType} -np 2"
           "-n 32768"
+          "--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0"
+        ];
+      };
+      # Qwen4-35B-A3B (Apache 2.0, 2026-12-03): 35B MoE, 3B active, plus a 20B
+      # n-gram table ("engram", the second GGUF shard, 11.5 GB at IQ4_NL) and
+      # a built-in MTP layer. Unsloth's UD-IQ4_XS: 20.5 GB of weights + 0.9 GB
+      # vision projector. -lm mmap + --lazy-mode on reads the engram's rows
+      # from disk on demand, so it never takes VRAM. Weights + 256K KV do not
+      # fit the 4090 beside the desktop, so no -ngl: --fit (which counts the
+      # MTP context and the lazy table) moves expert tensors to host RAM until
+      # 1.5 GB stays free. Not yet measured on hal9000; plato's settings
+      # (hpserver hosts/plato/llama-swap.nix) otherwise. Thinking off:
+      # top-level reasoning_effort "none"; the template accepts only
+      # low/high/xhigh (anything else is HTTP 500).
+      models."qwen4-35b-a3b" = {
+        ttl = 600;
+        concurrencyLimit = 64;
+        cmd = builtins.concatStringsSep " " [
+          "${lib.getExe' pkgs.llama-cpp-mainline "llama-server"} --port \${PORT} --host 127.0.0.1"
+          "-fa on --jinja -kvu --cache-ram 8192"
+          "-m \${models}/Qwen4-35B-A3B/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+          "-lm mmap --lazy-mode on"
+          "-fit on -fitt 1536"
+          "--spec-type draft-mtp --spec-draft-n-max 2"
+          "--mmproj \${models}/Qwen4-35B-A3B/mmproj-BF16.gguf"
+          "-c 262144 -ctk q8_0 -ctv q8_0 -ctkd q8_0 -ctvd q8_0 -np 2"
+          "-n 65536"
           "--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0"
         ];
       };

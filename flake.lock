@@ -1189,6 +1189,23 @@
         "type": "github"
       }
     },
+    "llama-cpp-mainline": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796415314,
+        "narHash": "sha256-mfSY7FmmsR8kfWES/x6WyCHjOW9ZrYyMy89wHlak7Gk=",
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
+        "rev": "8b8de44c287ae2390adbb7a6d7e251f514602c43",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
+        "rev": "8b8de44c287ae2390adbb7a6d7e251f514602c43",
+        "type": "github"
+      }
+    },
     "llama-cpp-prism": {
       "flake": false,
       "locked": {
@@ -1796,6 +1813,7 @@
         "homebrew-core": "homebrew-core",
         "invokeai": "invokeai",
         "llama-cpp-diffusiongemma": "llama-cpp-diffusiongemma",
+        "llama-cpp-mainline": "llama-cpp-mainline",
         "llama-cpp-prism": "llama-cpp-prism",
         "mold": "mold",
         "nix-homebrew": "nix-homebrew",

@@ -24,6 +24,13 @@
       url = "github:danielhanchen/llama.cpp/604a809e1794852d801d2fab2ef0f1fc937c21a0";
       flake = false;
     };
+    # Mainline llama.cpp for architectures the forks above predate (Qwen4);
+    # pinned to the revision plato serves Qwen4 with. Source only, packaged by
+    # overlays/llama-cpp-mainline.nix.
+    llama-cpp-mainline = {
+      url = "github:ggml-org/llama.cpp/8b8de44c287ae2390adbb7a6d7e251f514602c43";
+      flake = false;
+    };
     # Pinned nixpkgs for chromaprint 1.5.1 / kvazaar 2.3.1 on aarch64-darwin.
     # Newer versions in 25.11 have test suites that get SIGKILL'd in macOS sandbox.
     # See overlays/chromaprint-darwin.nix.
@@ -1022,6 +1029,10 @@
                 (import ./overlays/llama-cpp-diffusiongemma.nix {
                   inherit nixpkgs;
                   src = inputs.llama-cpp-diffusiongemma;
+                })
+                (import ./overlays/llama-cpp-mainline.nix {
+                  inherit nixpkgs;
+                  src = inputs.llama-cpp-mainline;
                 })
                 (final: prev: {
                   unstablePkgs = import nixos-unstable {
