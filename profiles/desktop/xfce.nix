@@ -35,9 +35,7 @@
     # Core desktop applications
     alacritty
     chromium
-    # 25.11 ships bitwarden-desktop against EOL electron_39 (marked insecure);
-    # unstable builds it against electron_41. Drop the prefix once stable catches up.
-    unstablePkgs.bitwarden-desktop
+    bitwarden-desktop
     vscode
 
     # Media applications
@@ -46,14 +44,14 @@
     vlc
 
     # XFCE applications and utilities
-    xfce.thunar
-    xfce.thunar-volman
-    xfce.thunar-archive-plugin
-    xfce.xfce4-terminal
-    xfce.xfce4-taskmanager
-    xfce.xfce4-screenshooter
-    xfce.xfce4-clipman-plugin
-    xfce.xfce4-pulseaudio-plugin
+    thunar
+    thunar-volman
+    thunar-archive-plugin
+    xfce4-terminal
+    xfce4-taskmanager
+    xfce4-screenshooter
+    xfce4-clipman-plugin
+    xfce4-pulseaudio-plugin
 
     # Remote desktop (RustDesk installed via rustdesk-client module)
     rustdesk-flutter
@@ -79,7 +77,7 @@
     # XRDP for Windows Remote Desktop Protocol access
     xrdp = {
       enable = true;
-      defaultWindowManager = "${pkgs.xfce.xfce4-session}/bin/startxfce4";
+      defaultWindowManager = "${pkgs.xfce4-session}/bin/startxfce4";
       openFirewall = true;
     };
 

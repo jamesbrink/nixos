@@ -163,7 +163,7 @@
   # Override systemd-resolved global search domains to prevent wildcard DNS conflicts
   services.resolved = {
     enable = true;
-    domains = [ ];
+    settings.Resolve.Domains = [ ];
   };
 
   # K3s Kubernetes cluster worker node with GPU support
@@ -236,12 +236,12 @@
     stdenv.cc.cc
     unzip
     util-linux
-    xorg.libX11
-    xorg.libXext
-    xorg.libXi
-    xorg.libXmu
-    xorg.libXrandr
-    xorg.libXv
+    libx11
+    libxext
+    libxi
+    libxmu
+    libxrandr
+    libxv
     zlib
   ];
 
@@ -437,8 +437,7 @@
     };
     vmware.guest.enable = true;
     incus = {
-      # 25.11's incus-lts is v6 (unsupported, multiple unpatched CVEs) — use the
-      # `incus` package (v7) per nixpkgs' guidance.
+      # Feature release (7.x) rather than the module's incus-lts default.
       enable = true;
       package = pkgs.incus;
     };
@@ -466,13 +465,13 @@
   services.avahi = {
     enable = true;
     nssmdns4 = true; # Enable mDNS name resolution
-    publish = {
-      enable = true;
-      addresses = true;
-      domain = true;
-      hinfo = true;
-      userServices = true;
-      workstation = true;
+    settings.publish = {
+      disable-publishing = false;
+      disable-user-service-publishing = false;
+      publish-addresses = true;
+      publish-domain = true;
+      publish-hinfo = true;
+      publish-workstation = true;
     };
     extraServiceFiles = {
       smb = ''
@@ -536,7 +535,7 @@
     # Gaming and streaming
     sunshine
     steam
-    wineWowPackages.full
+    wineWow64Packages.full
 
     # Development tools not in shared packages
     cmake
@@ -569,11 +568,11 @@
     slack-cli
     slack-term
     spin
-    sublime
+    sublime4
     tigervnc
     vscode-extensions.adpyke.codesnap
     vscode-extensions.twxs.cmake
-    xorg.xinit
+    xinit
     xrdp
     zellij
   ];

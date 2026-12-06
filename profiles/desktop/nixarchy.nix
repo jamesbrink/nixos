@@ -50,7 +50,7 @@ let
           'export PATH=/run/current-system/sw/bin:/run/current-system/sw/sbin' \
         --replace-fail 'TREE_SCAN_TIMEOUT=/usr/bin/timeout' 'TREE_SCAN_TIMEOUT=${pkgs.coreutils}/bin/timeout' \
         --replace-fail 'TREE_SCAN_FIND=/usr/bin/find' 'TREE_SCAN_FIND=${pkgs.findutils}/bin/find' \
-        --replace-fail 'xfreerdp3 /u:' '${pkgs.freerdp}/bin/xfreerdp /u:'
+        --replace-fail 'xfreerdp3 /args-from:stdin' '${pkgs.freerdp}/bin/xfreerdp /args-from:stdin'
 
       # Volume keys play the freedesktop change blip (at 50%), as the legacy
       # Hyprland setup did; skipped for mute toggles and while muted.
@@ -158,7 +158,8 @@ in
         enable = true;
         package = omarchy;
       };
-      # nixi (guided tour) pulls codex-acp, which fails to link on 26.05.
+      # nixi (guided tour) is off by choice; it was first disabled because
+      # codex-acp failed to link on 26.05 (it builds on 26.11).
       services.nixi.enable = false;
 
       # omarchy-shell replaces the legacy desktop shell from

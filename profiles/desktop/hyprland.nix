@@ -279,9 +279,9 @@ in
     terminaltexteffects # Terminal text effects (tte command for screensaver)
 
     # File manager
-    xfce.thunar # Lightweight file manager
-    xfce.thunar-volman # Volume management
-    xfce.thunar-archive-plugin # Archive support
+    thunar # Lightweight file manager
+    thunar-volman # Volume management
+    thunar-archive-plugin # Archive support
     gvfs # Virtual filesystem support (USB, MTP, etc.)
     udisks2 # Disk management
     udiskie # Auto-mount removable media
@@ -333,9 +333,7 @@ in
     inkscape-with-extensions # Vector graphics
     vlc # Media player
     slack # Team communication
-    # 25.11 ships bitwarden-desktop against EOL electron_39 (marked insecure);
-    # unstable builds it against electron_41. Drop the prefix once stable catches up.
-    unstablePkgs.bitwarden-desktop # Password manager
+    bitwarden-desktop # Password manager
     jan # Offline AI chat interface
 
     # Fonts

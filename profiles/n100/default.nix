@@ -140,7 +140,7 @@
   # Avoid configuring any search domains so pods inherit the defaults
   services.resolved = {
     enable = true;
-    domains = [ ];
+    settings.Resolve.Domains = [ ];
   };
 
   # Services
@@ -212,13 +212,13 @@
   services.avahi = {
     enable = true;
     nssmdns4 = true; # Enable mDNS name resolution
-    publish = {
-      enable = true;
-      addresses = true;
-      domain = true;
-      hinfo = true;
-      userServices = true;
-      workstation = true;
+    settings.publish = {
+      disable-publishing = false;
+      disable-user-service-publishing = false;
+      publish-addresses = true;
+      publish-domain = true;
+      publish-hinfo = true;
+      publish-workstation = true;
     };
     extraServiceFiles = {
       smb = ''

@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  options,
   pkgs,
   ...
 }:
@@ -55,28 +54,12 @@
     # Disable default config since we define our own "*" block
     enableDefaultConfig = false;
   }
-  # home-manager unstable (Darwin hosts) replaced `matchBlocks` with `settings`
-  # (ssh_config-cased keys); stable 25.11 (NixOS hosts) only has `matchBlocks`.
-  # Drop the else-branch once stable catches up.
-  // (
-    if options.programs.ssh ? settings then
-      {
-        settings."*" = {
-          ServerAliveInterval = 60;
-          ServerAliveCountMax = 2;
-          Compression = true;
-        };
-      }
-    else
-      {
-        matchBlocks."*" = {
-          serverAliveInterval = 60;
-          serverAliveCountMax = 2;
-          compression = true;
-        };
-      }
-  )
   // {
+    settings."*" = {
+      ServerAliveInterval = 60;
+      ServerAliveCountMax = 2;
+      Compression = true;
+    };
 
     extraConfig = ''
       # COMMENTED OUT: SendEnv can cause issues if remote server doesn't accept these

@@ -1553,6 +1553,8 @@ in
       gtk-font-name = "${fontFamily} ${toString fontSizeGtk}";
     };
 
+    # HM 26.11 no longer inherits gtk.theme for GTK4; keep the old behaviour.
+    gtk4.theme = config.gtk.theme;
     gtk4.extraConfig = {
       gtk-application-prefer-dark-theme = true;
       gtk-font-name = "${fontFamily} ${toString fontSizeGtk}";
@@ -1561,6 +1563,7 @@ in
 
   # Cursor theme configuration
   home.pointerCursor = {
+    enable = true;
     name = "Bibata-Modern-Classic";
     package = pkgs.bibata-cursors;
     size = 24;

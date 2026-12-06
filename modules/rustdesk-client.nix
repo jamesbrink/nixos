@@ -43,7 +43,7 @@ in
       rustdeskPkg
     ]
     ++ lib.optionals cfg.headless [
-      pkgs.xorg.xf86videodummy
+      pkgs.xf86-video-dummy
     ];
 
     # Headless-only configuration: Force X server to use dummy driver
@@ -100,7 +100,7 @@ in
 
         # Wait for display to be ready
         for i in {1..30}; do
-          if ${pkgs.xorg.xdpyinfo}/bin/xdpyinfo -display :0 >/dev/null 2>&1; then
+          if ${pkgs.xdpyinfo}/bin/xdpyinfo -display :0 >/dev/null 2>&1; then
             echo "Display :0 is ready"
             break
           fi

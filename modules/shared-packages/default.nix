@@ -95,7 +95,7 @@ in
       efibootmgr # inspect/edit UEFI NVRAM boot entries
       virt-viewer
       below
-      gcr # Provides org.gnome.keyring.SystemPrompter for libsecret
+      gcr_3 # Provides org.gnome.keyring.SystemPrompter for libsecret
       libsecret
       fio
       hdparm

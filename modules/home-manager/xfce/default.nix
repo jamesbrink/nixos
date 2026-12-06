@@ -45,8 +45,8 @@
   home.activation.configureXfce = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     # Run xfconf-query commands to configure XFCE
     run_xfconf() {
-      if command -v ${pkgs.xfce.xfconf}/bin/xfconf-query >/dev/null 2>&1; then
-        ${pkgs.xfce.xfconf}/bin/xfconf-query "$@" 2>/dev/null || true
+      if command -v ${pkgs.xfconf}/bin/xfconf-query >/dev/null 2>&1; then
+        ${pkgs.xfconf}/bin/xfconf-query "$@" 2>/dev/null || true
       fi
     }
 
@@ -106,7 +106,7 @@
     [Desktop Entry]
     Type=Application
     Name=Apply XFCE Theme
-    Exec=${pkgs.xfce.xfconf}/bin/xfconf-query -c xsettings -p /Net/ThemeName -s Tokyonight-Dark
+    Exec=${pkgs.xfconf}/bin/xfconf-query -c xsettings -p /Net/ThemeName -s Tokyonight-Dark
     Terminal=false
     StartupNotify=false
     Hidden=false

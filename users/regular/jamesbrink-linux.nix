@@ -153,7 +153,6 @@ in
           unstable.signal-desktop
           termius
           goose-cli
-          waveterm
           wezterm
           winbox4
           wireshark
@@ -167,7 +166,7 @@ in
 
           # System utilities
           btop # System monitor (used in keybindings)
-          xfce.thunar # File manager (used in keybindings)
+          thunar # File manager (used in keybindings)
           playerctl # Media player control
 
           # Customization tools

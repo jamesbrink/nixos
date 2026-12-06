@@ -3,7 +3,7 @@
 ## Operating Systems & Provisioning
 
 - **Nix flakes**: single source for hosts, dev shells, packages, and overlays.
-- **NixOS 26.05** (laptops, servers) and **nix-darwin** (macOS) with **Home Manager** for user layers.
+- **NixOS 26.11** (laptops, servers) and **nix-darwin** (macOS) with **Home Manager** for user layers.
 - **deploy-rs** scripts (`deploy`, `deploy-test`, `deploy-all`) for remote builds and rollbacks.
 
 ## Languages & Tooling

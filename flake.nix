@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs = {
-      url = "github:nixos/nixpkgs/nixos-26.05";
+      url = "github:nixos/nixpkgs/nixos-26.11";
     };
     nixos-unstable = {
       url = "github:nixos/nixpkgs/nixos-unstable";
@@ -21,14 +21,14 @@
     # pinned to its head); source only, packaged by
     # overlays/llama-cpp-diffusiongemma.nix.
     llama-cpp-diffusiongemma = {
-      url = "github:danielhanchen/llama.cpp/604a809e1794852d801d2fab2ef0f1fc937c21a0";
+      url = "github:danielhanchen/llama.cpp/1093adc1d29917ea740f5bd21cde3e0d6bda3909";
       flake = false;
     };
     # Mainline llama.cpp for architectures the forks above predate (Qwen4);
     # pinned to the revision plato serves Qwen4 with. Source only, packaged by
     # overlays/llama-cpp-mainline.nix.
     llama-cpp-mainline = {
-      url = "github:ggml-org/llama.cpp/8b8de44c287ae2390adbb7a6d7e251f514602c43";
+      url = "github:ggml-org/llama.cpp/1579b02545274244eb159d204218d8dfab37baf0";
       flake = false;
     };
     # Pinned nixpkgs for chromaprint 1.5.1 / kvazaar 2.3.1 on aarch64-darwin.
@@ -39,7 +39,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -117,16 +117,13 @@
     };
     # Omarchy v4 desktop packaged for NixOS (hal9000's Linux desktop refresh)
     nixarchy = {
-      url = "github:olafkfreund/nixarchy/v4.0.4-2";
+      url = "github:olafkfreund/nixarchy/v4.6.0-rc3-1";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
     zerobyte = {
       url = "github:utensils/zerobyte-nix";
     };
-    # zerobyte = {
-    #   url = "path:/Users/jamesbrink/Projects/utensils/zerobyte-nix";
-    # };
     bun2nix = {
       url = "github:nix-community/bun2nix";
       inputs.nixpkgs.follows = "nixos-unstable";
@@ -676,7 +673,7 @@
             inherit system;
             config.allowUnfree = true;
           };
-          python = pkgs.python311Packages;
+          python = pkgs.python313Packages;
           themeLib = import ./modules/themes/lib.nix {
             omarchySrc = inputs.omarchy;
           };
@@ -811,6 +808,9 @@
             agenix.nixosModules.default
             disko.nixosModules.disko
             zerobyte.nixosModules.default
+            # nixpkgs 26.11 ships its own services.zerobyte (0.43); keep the
+            # zerobyte-nix module until the host config is migrated to it.
+            { disabledModules = [ "services/web-apps/zerobyte.nix" ]; }
             ./hosts/n100-01/default.nix
             # Use unstable packages
             {
@@ -1009,6 +1009,9 @@
             ai-toolkit.nixosModules.default
             ./hosts/hal9000/default.nix
             zerobyte.nixosModules.default
+            # nixpkgs 26.11 ships its own services.zerobyte (0.43); keep the
+            # zerobyte-nix module until the host config is migrated to it.
+            { disabledModules = [ "services/web-apps/zerobyte.nix" ]; }
             mold.nixosModules.default
             entropy.nixosModules.default
 

@@ -780,7 +780,7 @@ in
     user = "ollama";
     group = "ollama";
     home = "/storage-fast/ollama";
-    models = "/storage-fast/ollama/models";
+    modelsDir = "/storage-fast/ollama/models";
     environmentVariables = {
       OLLAMA_ORIGINS = "*";
     };
@@ -976,7 +976,8 @@ in
   services.invokeai = {
     enable = true;
     # Use the flake's own build (its pinned nixpkgs); the overlay rebuilt
-    # against 26.05 hits Python deps that no longer build (mediapipe, jupyter).
+    # against host stable nixpkgs hits Python deps that no longer build
+    # (mediapipe, jupyter; seen on 26.05).
     package = inputs.invokeai.packages.x86_64-linux.invokeai;
     dataDir = "/mnt/storage20tb/AI/InvokeAI";
     host = "0.0.0.0";
@@ -995,7 +996,7 @@ in
   # AI Toolkit training service
   services.ai-toolkit = {
     enable = true;
-    # Same as InvokeAI: pin to the flake's own nixpkgs (gradio/wandb break on 26.05).
+    # Same as InvokeAI: pin to the flake's own nixpkgs (gradio/wandb broke on 26.05).
     package = inputs.ai-toolkit.packages.x86_64-linux.ui;
     dataDir = "/mnt/storage20tb/AI/ai-toolkit";
     host = "0.0.0.0";
@@ -1172,11 +1173,8 @@ in
     };
     incus = {
       enable = true;
-      # The module defaults to incus-lts, but 25.11's incus-lts is v6, which is
-      # unsupported/insecure (CVE-2026-35527, -40195, -40197, -40251, -41647,
-      # -41684, -41685, -40243, -41648). nixpkgs' own guidance is to move to the
-      # `incus` package (v7) or NixOS 26.05. Also realigns the daemon with the
-      # incus 7.x CLI already in systemPackages.
+      # Feature release (7.x) rather than the module's incus-lts default (7.0 on
+      # 26.11); keeps the daemon in step with the incus CLI in systemPackages.
       package = pkgs.incus;
       preseed = {
         profiles = [
@@ -1431,12 +1429,6 @@ in
     };
   };
 
-  # Allow user to bind to privileged ports
-  systemd.user.extraConfig = ''
-    DefaultCapabilityBoundingSet=CAP_NET_BIND_SERVICE
-    AmbientCapabilities=CAP_NET_BIND_SERVICE
-  '';
-
   # Grant capabilities to the user for direct process execution
   security.wrappers.capability-port-80 = {
     owner = "jamesbrink";
@@ -1475,12 +1467,12 @@ in
     stdenv.cc.cc
     unzip
     util-linux
-    xorg.libX11
-    xorg.libXext
-    xorg.libXi
-    xorg.libXmu
-    xorg.libXrandr
-    xorg.libXv
+    libx11
+    libxext
+    libxi
+    libxmu
+    libxrandr
+    libxv
     zlib
   ];
 
@@ -1520,7 +1512,7 @@ in
     virt-viewer
     vulkan-tools
     winetricks
-    wineWowPackages.waylandFull
+    wineWow64Packages.waylandFull
     xorriso
     # GStreamer plugins for UxPlay
     gst_all_1.gstreamer
@@ -1528,7 +1520,6 @@ in
     gst_all_1.gst-plugins-good
     gst_all_1.gst-plugins-bad
     gst_all_1.gst-plugins-ugly
-    gst_all_1.gst-vaapi
   ];
 
   system.stateVersion = "25.05";
@@ -1560,8 +1551,10 @@ in
 
   services.resolved = {
     enable = true;
-    fallbackDns = [ ];
-    domains = [ ];
+    settings.Resolve = {
+      FallbackDNS = [ ];
+      Domains = [ ];
+    };
   };
 
   services.tailscale = {
@@ -1985,13 +1978,13 @@ in
   services.avahi = {
     enable = true;
     nssmdns4 = true; # Enable mDNS name resolution
-    publish = {
-      enable = true;
-      addresses = true;
-      domain = true;
-      hinfo = true;
-      userServices = true;
-      workstation = true;
+    settings.publish = {
+      disable-publishing = false;
+      disable-user-service-publishing = false;
+      publish-addresses = true;
+      publish-domain = true;
+      publish-hinfo = true;
+      publish-workstation = true;
     };
     extraServiceFiles = {
       smb = ''
