@@ -31,12 +31,6 @@
       url = "github:ggml-org/llama.cpp/1579b02545274244eb159d204218d8dfab37baf0";
       flake = false;
     };
-    # Pinned nixpkgs for chromaprint 1.5.1 / kvazaar 2.3.1 on aarch64-darwin.
-    # Newer versions in 25.11 have test suites that get SIGKILL'd in macOS sandbox.
-    # See overlays/chromaprint-darwin.nix.
-    nixpkgs-ffmpeg-darwin-pin = {
-      url = "github:nixos/nixpkgs/f4b140d5b253f5e2a1ff4e5506edbf8267724bde";
-    };
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
@@ -121,9 +115,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
-    zerobyte = {
-      url = "github:utensils/zerobyte-nix";
-    };
     bun2nix = {
       url = "github:nix-community/bun2nix";
       inputs.nixpkgs.follows = "nixos-unstable";
@@ -170,7 +161,6 @@
       comfyui-nix,
       invokeai,
       ai-toolkit,
-      zerobyte,
       bun2nix,
       mold,
       entropy,
@@ -807,10 +797,6 @@
             ./modules/home-manager/hotkeys-extra-args.nix
             agenix.nixosModules.default
             disko.nixosModules.disko
-            zerobyte.nixosModules.default
-            # nixpkgs 26.11 ships its own services.zerobyte (0.43); keep the
-            # zerobyte-nix module until the host config is migrated to it.
-            { disabledModules = [ "services/web-apps/zerobyte.nix" ]; }
             ./hosts/n100-01/default.nix
             # Use unstable packages
             {
@@ -1008,10 +994,6 @@
             invokeai.nixosModules.default
             ai-toolkit.nixosModules.default
             ./hosts/hal9000/default.nix
-            zerobyte.nixosModules.default
-            # nixpkgs 26.11 ships its own services.zerobyte (0.43); keep the
-            # zerobyte-nix module until the host config is migrated to it.
-            { disabledModules = [ "services/web-apps/zerobyte.nix" ]; }
             mold.nixosModules.default
             entropy.nixosModules.default
 
@@ -1103,9 +1085,6 @@
                 ghOverlay
                 (import ./overlays/pixinsight.nix)
                 (import ./overlays/gogcli.nix)
-                (import ./overlays/chromaprint-darwin.nix {
-                  inherit (inputs) nixpkgs-ffmpeg-darwin-pin;
-                })
                 (final: prev: {
                   unstablePkgs = import nixos-unstable {
                     system = "aarch64-darwin";

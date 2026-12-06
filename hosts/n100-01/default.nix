@@ -31,9 +31,15 @@
   # disko.devices.disk.main.device = "/dev/nvme0n1";
 
   # Zerobyte backup management service
+  # See hosts/hal9000 for why restic.pass doubles as APP_SECRET. On a fresh
+  # install, create it first (openssl rand -hex 32), owned by zerobyte.
   services.zerobyte = {
     enable = true;
-    port = 4096;
+    appSecretFile = "/var/lib/zerobyte/data/restic.pass";
     openFirewall = true;
+    settings = {
+      BASE_URL = "http://n100-01:4096";
+      HOST = "0.0.0.0";
+    };
   };
 }

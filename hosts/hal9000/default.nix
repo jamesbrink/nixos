@@ -1724,18 +1724,22 @@ in
   };
 
   # Zerobyte backup management service
+  # nixpkgs module (zerobyte >= 0.23 needs APP_SECRET). Reuse restic.pass:
+  # it is the key zerobyte 0.22 encrypted database fields with, so existing
+  # rows decrypt whether or not the one-time 0.23 re-encryption still ships.
+  # Runs as root so backups can read everything, including /mnt/storage20tb.
   services.zerobyte = {
     enable = true;
     user = "root";
     group = "root";
-    createUser = false;
-    port = 4096;
-    serverIp = "0.0.0.0";
-    fuse.enable = true;
-    protectHome = false;
-    timezone = "America/Phoenix";
-    resticHostname = "hal9000";
-    extraReadWritePaths = [ "/mnt/storage20tb" ];
+    appSecretFile = "/var/lib/zerobyte/data/restic.pass";
+    settings = {
+      BASE_URL = "http://hal9000:4096";
+      HOST = "0.0.0.0";
+      PORT = 4096;
+      TZ = "America/Phoenix";
+      RESTIC_HOSTNAME = "hal9000";
+    };
   };
 
   # Dropbox daemon for jamesbrink. Kept INSTALLED but NOT auto-started: the

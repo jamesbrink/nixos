@@ -60,7 +60,6 @@ This public flake keeps every personal and lab host—NixOS and macOS—on the s
 │   └── ...
 ├── pkgs/
 │   ├── pixinsight/
-│   ├── llama-cpp/
 │   └── ...
 ├── overlays/
 │   ├── pixinsight.nix

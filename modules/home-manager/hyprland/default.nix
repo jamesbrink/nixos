@@ -446,10 +446,9 @@ in
         "$mod, mouse:273, resizewindow"
       ];
 
-      # TODO: Enable gesture bindings when Hyprland is upgraded to 0.51+
-      # Gesture bindings (3-finger swipes) for fullscreen toggle
-      # These require Hyprland 0.51+ with the new gesture system
-      # Current version: 0.49.0 - commenting out until upgrade
+      # Gesture bindings (3-finger swipes) for fullscreen toggle. Hyprland is
+      # past 0.51 now, but these stay off until they can be tried on a
+      # touchpad host running the legacy session (alienware is offline).
       # gesture = [
       #   "3, up, fullscreen" # Swipe up to toggle fullscreen
       #   "3, down, fullscreen" # Swipe down to toggle fullscreen
