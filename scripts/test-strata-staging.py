@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Regression: staged revisions retain gitlinks but exclude unrelated dirty files."""
 
-from pathlib import Path
 import subprocess
 import tempfile
+from pathlib import Path
 
 script = Path(__file__).with_name("stage-nixos-revision.py").resolve()
 

@@ -3,7 +3,6 @@ from io import StringIO
 from pathlib import Path
 
 from rich.console import Console
-
 from themectl.hooks import (
     _update_editor_settings,
     _update_neovim_theme_file,

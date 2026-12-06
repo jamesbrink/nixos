@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import shutil
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping, Optional
+from typing import Any
 
 import typer
 from rich import box
@@ -16,8 +17,8 @@ from typer import Exit
 from . import __version__
 from .assets import sync_assets
 from .config import ThemectlConfig, get_home, load_config
-from .hotkeys import flatten_bindings, load_manifest
 from .hooks import run_reload_hooks, update_wallpaper
+from .hotkeys import flatten_bindings, load_manifest
 from .macos import (
     MacOSModeController,
     ensure_tcc_permissions,
@@ -34,7 +35,7 @@ console = Console()
 app = typer.Typer(no_args_is_help=True, help="Unified theme automation CLI.")
 
 
-def _load(cfg_path: Optional[Path] = None) -> ThemectlConfig:
+def _load(cfg_path: Path | None = None) -> ThemectlConfig:
     return load_config(cfg_path)
 
 
@@ -205,7 +206,7 @@ def version() -> None:
 
 
 @app.command()
-def status(config: Optional[Path] = typer.Option(None, "--config", "-c")) -> None:
+def status(config: Path | None = typer.Option(None, "--config", "-c")) -> None:
     """Show theme status."""
 
     cfg = _load(config)
@@ -256,7 +257,7 @@ def status(config: Optional[Path] = typer.Option(None, "--config", "-c")) -> Non
 @app.command()
 def apply(
     theme: str,
-    config: Optional[Path] = typer.Option(None, "--config", "-c"),
+    config: Path | None = typer.Option(None, "--config", "-c"),
 ) -> None:
     """Apply a theme and update runtime symlinks."""
 
@@ -280,7 +281,7 @@ def apply(
 @app.command()
 def cycle(
     direction: str = typer.Option("next", "--direction", "-d", help="Cycle direction"),
-    config: Optional[Path] = typer.Option(None, "--config", "-c"),
+    config: Path | None = typer.Option(None, "--config", "-c"),
 ) -> None:
     """Cycle themes in configured order."""
 
@@ -304,7 +305,7 @@ def cycle(
 @app.command("cycle-background")
 def cycle_background(
     direction: str = typer.Option("next", "--direction", "-d", help="Cycle direction"),
-    config: Optional[Path] = typer.Option(None, "--config", "-c"),
+    config: Path | None = typer.Option(None, "--config", "-c"),
 ) -> None:
     """Cycle through wallpapers from ALL themes."""
 
@@ -383,7 +384,7 @@ def cycle_background(
 
 @app.command("sync-assets")
 def sync_assets_cmd(
-    config: Optional[Path] = typer.Option(None, "--config", "-c"),
+    config: Path | None = typer.Option(None, "--config", "-c"),
 ) -> None:
     """Synchronize Omarchy assets locally."""
 
@@ -405,7 +406,7 @@ def sync_assets_cmd(
 @app.command("macos-mode")
 def macos_mode(
     mode: str = typer.Argument(..., help="bsp or native"),
-    config: Optional[Path] = typer.Option(None, "--config", "-c"),
+    config: Path | None = typer.Option(None, "--config", "-c"),
 ) -> None:
     """Toggle macOS BSP/native mode."""
 
@@ -423,7 +424,7 @@ def macos_mode(
 
 @app.command()
 def doctor(
-    config: Optional[Path] = typer.Option(None, "--config", "-c"),
+    config: Path | None = typer.Option(None, "--config", "-c"),
 ) -> None:
     """Run health checks."""
 
@@ -453,8 +454,8 @@ def doctor(
 
 @app.command()
 def hotkeys(
-    config: Optional[Path] = typer.Option(None, "--config", "-c"),
-    platform: Optional[str] = typer.Option(
+    config: Path | None = typer.Option(None, "--config", "-c"),
+    platform: str | None = typer.Option(
         None,
         "--platform",
         "-p",

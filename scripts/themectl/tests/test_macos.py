@@ -3,7 +3,6 @@ from pathlib import Path
 from unittest.mock import MagicMock, call
 
 from rich.console import Console
-
 from themectl.macos import MacOSModeController
 
 

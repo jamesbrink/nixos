@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import shutil
 import tomllib
-from typing import Mapping
+from collections.abc import Mapping
+from pathlib import Path
 
 from rich.console import Console
 

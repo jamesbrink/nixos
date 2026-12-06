@@ -2,11 +2,10 @@ import json
 import textwrap
 from pathlib import Path
 
-from typer.testing import CliRunner
-
 from themectl import __version__
 from themectl.cli import app
 from themectl.config import load_config
+from typer.testing import CliRunner
 
 runner = CliRunner()
 

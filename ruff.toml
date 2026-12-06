@@ -1,0 +1,27 @@
+# ruff 0.17 (devshell, nixpkgs 26.11) enables a much larger default rule set.
+# Auto-fixable findings are applied by treefmt; these rules need case-by-case
+# judgement in existing scripts and stay off until someone works through them.
+extend-exclude = ["external", "secrets", "mikrotik-terraform"]
+
+[lint]
+extend-ignore = [
+  "B008",    # typer.Option(...) defaults are the typer idiom
+  "B023",
+  "BLE001",
+  "C400",
+  "FURB162",
+  "ISC004",
+  "PIE810",
+  "PLW1510", # subprocess.run without check= (callers inspect returncode)
+  "PYI034",
+  "RUF012",
+  "RUF059",
+  "S110",
+  "S112",
+  "SIM102",
+  "SIM103",
+  "SIM115",
+  "SIM117",
+  "SIM118",
+  "TRY004",
+]

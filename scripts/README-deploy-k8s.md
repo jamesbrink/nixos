@@ -140,10 +140,7 @@ class MyServiceDeployer:
 
         values_with_secrets = self.helm_deployer.inject_secrets(
             values,
-            {
-                "my/secret/path": "api.token",
-                "my/other/secret": "database.password"
-            }
+            {"my/secret/path": "api.token", "my/other/secret": "database.password"},
         )
 
         return self.helm_deployer.deploy_chart(
@@ -151,7 +148,7 @@ class MyServiceDeployer:
             chart="repo/chart",
             namespace="my-namespace",
             values_dict=values_with_secrets,
-            version="1.0.0"
+            version="1.0.0",
         )
 ```
 

@@ -2,14 +2,14 @@
 """Fail closed if configured encrypted inputs are absent from source or closure."""
 
 import argparse
-import hashlib
 import grp
+import hashlib
 import json
-from pathlib import Path
 import pwd
 import re
 import stat
 import subprocess
+from pathlib import Path
 
 
 def verify(inputs, closure_paths=None, ciphertext_root=None):

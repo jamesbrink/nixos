@@ -287,7 +287,7 @@ class Handler(BaseHTTPRequestHandler):
     server: Server  # pyright: ignore[reportIncompatibleVariableOverride]
     protocol_version = "HTTP/1.1"
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         print(f"diffusiongemma: {format % args}", file=sys.stderr, flush=True)
 
     def send_json(self, status: int, payload: dict[str, Any]) -> None:
@@ -306,7 +306,7 @@ class Handler(BaseHTTPRequestHandler):
             status, {"error": {"message": message, "type": kind, "code": code}}
         )
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         engine = self.server.engine
         if self.path == "/health":
             ready = engine.ready.is_set()
@@ -324,7 +324,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_error_json(404, f"no route for {self.path}")
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         if self.path != "/v1/chat/completions":
             self.send_error_json(404, f"no route for {self.path}")
             return

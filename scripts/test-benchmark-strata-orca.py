@@ -3,12 +3,12 @@
 
 import argparse
 import copy
-from types import SimpleNamespace
 import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 spec = importlib.util.spec_from_file_location(
     "benchmark", Path(__file__).with_name("benchmark-strata-orca.py")

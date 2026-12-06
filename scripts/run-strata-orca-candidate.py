@@ -6,9 +6,9 @@ The same endpoint/lifecycle manages it. Does not stop other GPU processes.
 """
 
 import argparse
+import importlib.util
 import json
 import os
-import importlib.util
 from pathlib import Path
 
 

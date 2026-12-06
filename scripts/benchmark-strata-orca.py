@@ -282,7 +282,7 @@ def run(args):
             Path(__file__).read_bytes()
         ).hexdigest(),
         "runtime_config_sha256": runtime_config["config_sha256"],
-        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "timestamp_utc": datetime.datetime.now(datetime.UTC).isoformat(),
         "model": MODEL,
         "api": args.api,
         "backend_status": args.backend,

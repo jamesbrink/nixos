@@ -12,7 +12,6 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Dict, Optional
 
 try:
     import yaml
@@ -99,7 +98,7 @@ class HelmDeployer:
             self.project_root / "k8s" / "rancher" / "grafana-nginx.conf"
         )
 
-    def inject_secrets(self, values: Dict, secret_mappings: Dict[str, str]) -> Dict:
+    def inject_secrets(self, values: dict, secret_mappings: dict[str, str]) -> dict:
         """
         Inject secrets into values dictionary.
 
@@ -132,9 +131,9 @@ class HelmDeployer:
         release_name: str,
         chart: str,
         namespace: str,
-        values_file: Optional[Path] = None,
-        values_dict: Optional[Dict] = None,
-        version: Optional[str] = None,
+        values_file: Path | None = None,
+        values_dict: dict | None = None,
+        version: str | None = None,
         wait: bool = True,
         timeout: str = "10m",
         create_namespace: bool = True,
