@@ -13,8 +13,8 @@
 }:
 let
   source = fetchzip {
-    url = "https://github.com/Niko1221/Strata/archive/64524fb9fc82222ddce554c0643b64f056ec8366.tar.gz";
-    hash = "sha256-g6TO9zC2jt41B5oADYrypIrXpb73/QzXmqjUuzBe9E4=";
+    url = "https://github.com/Niko1221/Strata/archive/e654c31512de7dce66cd767c210ffb28d8e26fb9.tar.gz";
+    hash = "sha256-0X94bRnm2u/CIrDXGJoCuWJQqWCAlrHiUMyR97yHFgI=";
   };
   python = python3.withPackages (
     ps: with ps; [
@@ -36,7 +36,7 @@ let
 in
 cudaPackages.backendStdenv.mkDerivation {
   pname = "strata";
-  version = "0.2.16";
+  version = "0.2.28";
   src = source;
   nativeBuildInputs = [
     cmake

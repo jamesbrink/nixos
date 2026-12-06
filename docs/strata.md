@@ -101,9 +101,10 @@ line (null) for the engine default. Each load logs the state in
 
 ## Version
 
-Strata v0.2.16 (engine 0.1.62, commit `64524fb9`) since 2026-11-18, built
-from source by `pkgs/strata.nix` and `pkgs/strata-vision.nix`. That release
-moved the tree into `engine/` and `terminal/` and vendors ggml, so the
+Strata v0.2.28 (commit `e654c315`) pinned on 2026-12-06, built from source by
+`pkgs/strata.nix` and `pkgs/strata-vision.nix`; the previous pin was v0.2.16
+(engine 0.1.62, commit `64524fb9`). 0.2.17 made route tail skip off by default
+(hal9000 already pins `routeTailSkip = 0`). v0.2.16 moved the tree into `engine/` and `terminal/` and vendors ggml, so the
 separate llama.cpp pin is gone. The local Hugging Face token patch for the
 MTP fetch tool was dropped with it: only the retired gated Orca repository
 needed it. The packs and the MTP runtime from v0.2.10 are reused as they
