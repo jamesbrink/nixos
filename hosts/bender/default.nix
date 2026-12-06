@@ -83,20 +83,23 @@
   ];
 
   # InvokeAI service
-  # TODO: disabled — mediapipe fails to build on aarch64-darwin (x86_64 wheel + missing jax/jaxlib)
+  # Disabled: needs mediapipe, which nixpkgs does not package for
+  # aarch64-darwin (upstream ships only an x86_64 wheel; jax/jaxlib missing).
   # services.invokeai = {
   #   enable = true;
   #   user = "jamesbrink";
   # };
 
   # AI Toolkit training service
-  # TODO: disabled — torchaudio 2.11.0 build broken in nixpkgs-unstable (empty TORCHAUDIO_TEST_ALLOW_SKIP_IF_NO_QUANTIZATION env var)
-  # services.ai-toolkit = {
-  #   enable = true;
-  #   user = "jamesbrink";
-  #   secrets = {
-  #     claudeOauthTokenFile = config.age.secrets."claude-secondary".path;
-  #     hfTokenFile = config.age.secrets."huggingface-token".path;
-  #   };
-  # };
+  services.ai-toolkit = {
+    enable = true;
+    # The flake's own pinned nixpkgs, as on hal9000: unstable marks gradio
+    # broken on aarch64-darwin.
+    package = inputs.ai-toolkit.packages.aarch64-darwin.ui;
+    user = "jamesbrink";
+    secrets = {
+      claudeOauthTokenFile = config.age.secrets."claude-secondary".path;
+      hfTokenFile = config.age.secrets."huggingface-token".path;
+    };
+  };
 }
