@@ -1772,6 +1772,10 @@ in
     user = "root";
     group = "root";
     appSecretFile = "/var/lib/zerobyte/data/restic.pass";
+    # The nixpkgs unit bounds capabilities to CAP_SYS_ADMIN, which strips root
+    # of DAC bypass: restic then hit "permission denied" on other users'
+    # private files (2026-12-07 00:00 run). Restore what zerobyte-nix granted:
+    # read anything for backups, write anywhere for restores.
     settings = {
       BASE_URL = "http://hal9000:4096";
       HOST = "0.0.0.0";
@@ -1779,6 +1783,16 @@ in
       TZ = "America/Phoenix";
       RESTIC_HOSTNAME = "hal9000";
     };
+  };
+  systemd.services.zerobyte.serviceConfig = {
+    AmbientCapabilities = [
+      "CAP_DAC_READ_SEARCH"
+      "CAP_DAC_OVERRIDE"
+    ];
+    CapabilityBoundingSet = [
+      "CAP_DAC_READ_SEARCH"
+      "CAP_DAC_OVERRIDE"
+    ];
   };
 
   # Dropbox daemon for jamesbrink. Kept INSTALLED but NOT auto-started: the
