@@ -204,10 +204,32 @@ in
   # DefaultTimeoutStopSec after the journal is gone; the reboot watchdog
   # hard-resets if the final phase (unmount/zpool sync) wedges. Units with an
   # explicit TimeoutStopSec (postgresql, mold, entropy) keep theirs.
+  #
+  # RuntimeWatchdogSec arms the chipset watchdog (iTCO_wdt, Intel PCH TCO on
+  # the Z690) while the system runs: PID 1 pets it every 15s, and if PID 1
+  # stops (hard hang, kernel wedge) the board resets after 30s. The kernel
+  # sysctls below turn panics and oopses into a reboot instead of a frozen box.
   systemd.settings.Manager = {
     DefaultTimeoutStopSec = "30s";
     RebootWatchdogSec = "3min";
+    RuntimeWatchdogSec = "30s";
   };
+  boot.kernel.sysctl = {
+    "kernel.panic" = 10;
+    "kernel.panic_on_oops" = 1;
+  };
+
+  # Builds get OOM-killed inside nix-daemon's cgroup before they can push the
+  # whole box into swap thrash (what hung it for 2h on 2026-12-06; PID 1 kept
+  # running, so a watchdog alone would not have fired).
+  # NIX_REMOTE=daemon routes root's nix/nixos-rebuild builds (deploys run as
+  # root over SSH) through nix-daemon too, so they land under this cap instead
+  # of building inside the SSH session.
+  systemd.services.nix-daemon.serviceConfig = {
+    MemoryHigh = "44G";
+    MemoryMax = "50G";
+  };
+  environment.variables.NIX_REMOTE = "daemon";
 
   services.zfs = {
     autoScrub.enable = true;
