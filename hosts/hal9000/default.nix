@@ -234,6 +234,7 @@ in
     fsType = "none";
     options = [
       "bind"
+      "nofail"
       "x-systemd.requires-mounts-for=/mnt/storage20tb"
     ];
   };
@@ -337,11 +338,22 @@ in
     '';
   };
 
+  # nofail on every bind of the USB disk: without it local-fs.target (and so
+  # the whole boot) waits on its fsck/journal replay, which took 5+ min after
+  # the 2026-12-06 crash. NFS and Samba still start after it (see below).
   fileSystems."/export/storage20tb" = {
     device = "/mnt/storage20tb";
     fsType = "none";
-    options = [ "bind" ];
+    options = [
+      "bind"
+      "nofail"
+    ];
   };
+
+  # Ordering only: wait for the disk when it is coming up so its exports and
+  # shares are not served from the empty mountpoint, but start without it.
+  systemd.services.nfs-server.after = [ "export-storage20tb.mount" ];
+  systemd.services.samba-smbd.after = [ "mnt-storage20tb.mount" ];
 
   # Dropbox stores its sync folder at the default ~/Dropbox, which is a bind mount
   # onto the 20TB disk. Bind (not symlink) so the client sees a real ext4 dir and
@@ -1865,6 +1877,12 @@ in
   # Restart=on-failure treats it as success and never restarts. Force a restart
   # on SIGPIPE until the binary masks it. See upstream issue.
   systemd.services.mold.serviceConfig.RestartForceExitStatus = "SIGPIPE";
+
+  # Cap local builds at 4 jobs x 8 threads (32 = nproc). The default
+  # (max-jobs = auto, cores = 0) ran up to 32 CUDA/C++ builds of 32 threads
+  # each during the 26.11 rebuild and OOM-hung the box on 2026-12-06.
+  nix.settings.max-jobs = 4;
+  nix.settings.cores = 8;
 
   # Binary cache for the mold flake
   nix.settings = {
