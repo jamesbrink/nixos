@@ -25,6 +25,18 @@
 # registration token is a separate file, lightTokenFile, so replacing it
 # never re-registers the qre-rust runners.
 #
+# factory-ci: two runners for quantierra/omp-factory's own CI (its ci.yml
+# jobs test, e2e and flake-check all say `runs-on: factory-ci`). Until
+# 2026-12-07 that label had one runner (loader-dev's factory-1) plus the AWS
+# pool's light lanes, so with the pool at zero its PR CI queued 20-37 min
+# (James, 2026-12-07: "Every host should have this capability"). Own user
+# `github-runner-factory`, own token file, 8 CPUs and 16 GiB each. e2e runs
+# Chromium (Playwright, nixpkgs' build), which sandboxes itself with user
+# namespaces and @mount syscalls: those units drop the module's seccomp
+# filter and namespace restriction, as the AWS pool's and loader-dev's
+# factory-ci lanes do (CI code is arbitrary code anyway; the user, the caps
+# and the no-tailnet rule are the boundary).
+#
 # Isolation follows quantierra/infra's loader-dev runners: a plain system
 # user, no tailnet (the dev database lives there), no Docker, memory capped
 # so one runaway link cannot take the box down, no tailnet DNS beyond
@@ -49,6 +61,13 @@ let
   lightUser = "github-runner-light";
   lightWork = "/var/lib/github-runner-light-work";
   lightTokenFile = "/etc/github-runner/quantierra-ci-light.token";
+  factoryRunners = [
+    "factory-ci-1"
+    "factory-ci-2"
+  ];
+  factoryUser = "github-runner-factory";
+  factoryWork = "/var/lib/github-runner-factory-work";
+  factoryTokenFile = "/etc/github-runner/quantierra-factory-ci.token";
   # The job runs inside `nix develop`, which brings its own toolchain;
   # these are for actions/checkout and the job script's plumbing.
   runnerPackages = with pkgs; [
@@ -103,6 +122,14 @@ in
     createHome = true;
     description = "GitHub Actions ci-light runner (quantierra)";
   };
+  users.groups.${factoryUser} = { };
+  users.users.${factoryUser} = {
+    isSystemUser = true;
+    group = factoryUser;
+    home = "/var/lib/github-runner-factory-home";
+    createHome = true;
+    description = "GitHub Actions factory-ci runner (quantierra/omp-factory)";
+  };
 
   # Work dirs on disk, not in the unit's tmpfs RuntimeDirectory: a checkout
   # per job. The cache dataset is created by hand (`zfs create -o
@@ -115,7 +142,9 @@ in
   ]
   ++ map (n: "d /var/lib/github-runner-work/${n} 0750 github-runner github-runner -") runners
   ++ [ "d ${lightWork} 0750 ${lightUser} ${lightUser} -" ]
-  ++ map (n: "d ${lightWork}/${n} 0750 ${lightUser} ${lightUser} -") lightRunners;
+  ++ map (n: "d ${lightWork}/${n} 0750 ${lightUser} ${lightUser} -") lightRunners
+  ++ [ "d ${factoryWork} 0750 ${factoryUser} ${factoryUser} -" ]
+  ++ map (n: "d ${factoryWork}/${n} 0750 ${factoryUser} ${factoryUser} -") factoryRunners;
 
   services.github-runners =
     lib.genAttrs runners (n: {
@@ -177,6 +206,40 @@ in
         IOWeight = 50;
         MemoryHigh = "6G";
         MemoryMax = "8G";
+        Restart = lib.mkForce "always";
+        RestartSec = 5;
+        TimeoutStopSec = 15;
+        LimitCORE = 0;
+      };
+    })
+    // lib.genAttrs factoryRunners (n: {
+      enable = true;
+      url = "https://github.com/quantierra";
+      tokenFile = factoryTokenFile;
+      name = "hal9000-${n}";
+      extraLabels = [ "factory-ci" ];
+      ephemeral = false;
+      replace = true;
+      user = factoryUser;
+      group = factoryUser;
+      workDir = "${factoryWork}/${n}";
+      # .github/ci/sweep.sh and the suites use ps/pgrep; as the pool's factory-ci lanes
+      extraPackages = runnerPackages ++ [
+        pkgs.procps
+        pkgs.gnupg
+      ];
+      serviceOverrides = noTailnet // {
+        PrivateUsers = false;
+        # Chromium (e2e) needs user namespaces and @mount syscalls (header above)
+        ProtectProc = "default";
+        SystemCallFilter = lib.mkForce [ ];
+        RestrictNamespaces = false;
+        # test runs 4 shards side by side and e2e three boards: 8 CPUs, 16 GiB
+        CPUQuota = "800%";
+        CPUWeight = 50;
+        IOWeight = 50;
+        MemoryHigh = "12G";
+        MemoryMax = "16G";
         Restart = lib.mkForce "always";
         RestartSec = 5;
         TimeoutStopSec = 15;

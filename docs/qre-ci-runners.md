@@ -39,6 +39,22 @@ gh api -X POST /orgs/quantierra/actions/runners/registration-token --jq .token \
   | ssh root@hal9000 'install -m 0600 -o root -g root /dev/stdin /etc/github-runner/quantierra-ci-light.token'
 ```
 
+## factory-ci runners (omp-factory's CI)
+
+`hal9000-factory-ci-1` and `-2`, label `factory-ci`, take
+`quantierra/omp-factory`'s `test`, `e2e` and `flake-check` jobs (James,
+2026-12-07: every host runs every CI lane kind). Own user
+`github-runner-factory`, work dirs under `/var/lib/github-runner-factory-work`,
+8 CPUs / 16 GiB each, no tailnet. The module's seccomp filter and namespace
+restriction are off for them (Chromium in e2e needs both, as on the AWS pool
+and loader-dev). Own token file, `/etc/github-runner/quantierra-factory-ci.token`;
+desk mode stops them with the others.
+
+```sh
+gh api -X POST /orgs/quantierra/actions/runners/registration-token --jq .token \
+  | ssh root@hal9000 'install -m 0600 -o root -g root /dev/stdin /etc/github-runner/quantierra-factory-ci.token'
+```
+
 ## Hand-provisioned pieces
 
 Two things are not in Nix, on purpose:
@@ -74,7 +90,7 @@ Two things are not in Nix, on purpose:
 ## Checks
 
 ```sh
-systemctl status github-runner-qre-rust-1 github-runner-qre-rust-2 github-runner-ci-light-1 github-runner-ci-light-2
+systemctl status github-runner-qre-rust-1 github-runner-qre-rust-2 github-runner-ci-light-1 github-runner-ci-light-2 github-runner-factory-ci-1 github-runner-factory-ci-2
 gh api orgs/quantierra/actions/runners --jq '.runners[] | select(.name | startswith("hal9000")) | "\(.name) \(.status) busy=\(.busy)"'
 sudo zfs list storage-fast/qre-ci
 ```

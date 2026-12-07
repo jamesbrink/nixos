@@ -34,6 +34,8 @@ let
     "github-runner-qre-rust-2"
     "github-runner-ci-light-1"
     "github-runner-ci-light-2"
+    "github-runner-factory-ci-1"
+    "github-runner-factory-ci-2"
   ];
   runnerUser = "factory-runner";
   runnerHome = config.users.users.${runnerUser}.home;
