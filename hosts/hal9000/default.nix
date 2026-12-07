@@ -357,7 +357,7 @@ in
       # Skip mountpoint=none/legacy containers (storage-ssd/qre-devdb); `zfs
       # mount` on them fails with "no mountpoint set" and failed the unit.
       zfs list -H -o name,canmount,mounted,mountpoint -r storage-ssd | while read -r ds canmount mounted mountpoint; do
-        if [ "$canmount" = on ] && [ "$mounted" != yes ] && [ "${mountpoint#/}" != "$mountpoint" ]; then
+        if [ "$canmount" = on ] && [ "$mounted" != yes ] && [ "''${mountpoint#/}" != "$mountpoint" ]; then
           zfs mount "$ds"
         fi
       done
