@@ -354,8 +354,10 @@ in
       if ! zpool list -H storage-ssd >/dev/null 2>&1; then
         zpool import -N -d /dev/disk/by-id storage-ssd
       fi
-      zfs list -H -o name,canmount,mounted -r storage-ssd | while read -r ds canmount mounted; do
-        if [ "$canmount" = on ] && [ "$mounted" != yes ]; then
+      # Skip mountpoint=none/legacy containers (storage-ssd/qre-devdb); `zfs
+      # mount` on them fails with "no mountpoint set" and failed the unit.
+      zfs list -H -o name,canmount,mounted,mountpoint -r storage-ssd | while read -r ds canmount mounted mountpoint; do
+        if [ "$canmount" = on ] && [ "$mounted" != yes ] && [ "${mountpoint#/}" != "$mountpoint" ]; then
           zfs mount "$ds"
         fi
       done
