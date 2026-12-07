@@ -47,7 +47,8 @@ gh api -X POST /orgs/quantierra/actions/runners/registration-token --jq .token \
 `github-runner-factory`, work dirs under `/var/lib/github-runner-factory-work`,
 8 CPUs / 16 GiB each, no tailnet. The module's seccomp filter and namespace
 restriction are off for them (Chromium in e2e needs both, as on the AWS pool
-and loader-dev). Own token file, `/etc/github-runner/quantierra-factory-ci.token`;
+and loader-dev); `ProtectProc=invisible` stays, so a job sees only its own
+user's processes. Own token file, `/etc/github-runner/quantierra-factory-ci.token`;
 desk mode stops them with the others.
 
 ```sh

@@ -35,7 +35,8 @@
 # namespaces and @mount syscalls: those units drop the module's seccomp
 # filter and namespace restriction, as the AWS pool's and loader-dev's
 # factory-ci lanes do (CI code is arbitrary code anyway; the user, the caps
-# and the no-tailnet rule are the boundary).
+# and the no-tailnet rule are the boundary). Unlike the pool, /proc stays
+# invisible (ProtectProc): a job never sees the desktop's processes.
 #
 # Isolation follows quantierra/infra's loader-dev runners: a plain system
 # user, no tailnet (the dev database lives there), no Docker, memory capped
@@ -230,8 +231,9 @@ in
       ];
       serviceOverrides = noTailnet // {
         PrivateUsers = false;
-        # Chromium (e2e) needs user namespaces and @mount syscalls (header above)
-        ProtectProc = "default";
+        # Chromium (e2e) needs user namespaces and @mount syscalls (header above), but not other
+        # users' processes: /proc shows only this user's (tested 2026-12-07: e2e specs green)
+        ProtectProc = "invisible";
         SystemCallFilter = lib.mkForce [ ];
         RestrictNamespaces = false;
         # test runs 4 shards side by side and e2e three boards: 8 CPUs, 16 GiB
