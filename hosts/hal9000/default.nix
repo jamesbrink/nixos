@@ -228,6 +228,9 @@ in
   systemd.services.nix-daemon.serviceConfig = {
     MemoryHigh = "44G";
     MemoryMax = "50G";
+    # Without this the cgroup spills into zram/swapfile instead of hitting
+    # MemoryMax, which is the thrash this is meant to prevent.
+    MemorySwapMax = "4G";
   };
   environment.variables.NIX_REMOTE = "daemon";
 
