@@ -81,7 +81,7 @@ sync_local_inputs() {
 
       echo "  Syncing local input '$input_name' from $input_path..." >&2
       ssh -n "$remote_user@$remote_host" "mkdir -p '$remote_tmp/local-inputs'"
-      rsync -az --exclude '.git' "$input_path/" "$remote_user@$remote_host:$remote_input_path/"
+      rsync -az --no-perms --executability --exclude '.git' "$input_path/" "$remote_user@$remote_host:$remote_input_path/"
 
       overrides+=" --override-input $input_name path:$remote_input_path"
     fi
@@ -96,7 +96,7 @@ if [ -n "$BUILD_HOST" ]; then
 
   # Copy flake to build host
   echo "Copying configuration to build host $BUILD_HOST..."
-  rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . root@"$BUILD_HOST":/tmp/nixos-config/
+  rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . root@"$BUILD_HOST":/tmp/nixos-config/
 
   # Build on the build host and copy closure to target
   echo "Building configuration on $BUILD_HOST..."
@@ -132,7 +132,7 @@ if [ "$HOSTNAME" = "$HOST_LOWER" ]; then
   if [ "$SYSTEM" = "darwin" ]; then
     rm -rf /private/tmp/nixos-config
     mkdir -p /private/tmp/nixos-config
-    rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . /private/tmp/nixos-config/
+    rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . /private/tmp/nixos-config/
     # macOS deployment - build first to show changes
     echo "Building configuration..."
     NIXPKGS_ALLOW_UNFREE=1 nix build /private/tmp/nixos-config#darwinConfigurations."$HOST".system --impure -o /private/tmp/nixos-config/result
@@ -147,7 +147,7 @@ if [ "$HOSTNAME" = "$HOST_LOWER" ]; then
   else
     rm -rf /tmp/nixos-config
     mkdir -p /tmp/nixos-config
-    rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . /tmp/nixos-config/
+    rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . /tmp/nixos-config/
 
     # Special handling for hal9000 PixInsight package
     if [ "$HOST_LOWER" = "hal9000" ]; then
@@ -189,7 +189,7 @@ else
   if nix eval --json .#darwinConfigurations."$HOST"._type 2>/dev/null >/dev/null; then
     # Darwin host - use regular user
     # Copy the flake to the remote darwin server and build there
-    rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . jamesbrink@"$HOST":/private/tmp/nixos-config/
+    rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . jamesbrink@"$HOST":/private/tmp/nixos-config/
     # Build first to show changes
     echo "Building configuration on $HOST..."
     ssh jamesbrink@"$HOST" "cd /private/tmp/nixos-config && NIXPKGS_ALLOW_UNFREE=1 nix build .#darwinConfigurations.$HOST.system --impure"
@@ -204,7 +204,7 @@ else
   else
     # NixOS host - use root
     # Copy the flake to the remote NixOS server and build there
-    rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . root@"$HOST":/tmp/nixos-config/
+    rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . root@"$HOST":/tmp/nixos-config/
 
     # Sync any local path inputs and get override arguments
     echo "Checking for local path inputs..."

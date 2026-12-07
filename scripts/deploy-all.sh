@@ -231,7 +231,7 @@ deploy_host() {
             TEMP_DIR="/private/tmp/nixos-config"
             rm -rf "$TEMP_DIR" 2>/dev/null || true
             mkdir -p "$TEMP_DIR"
-            rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "$TEMP_DIR/" >> "$log_file" 2>&1
+            rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "$TEMP_DIR/" >> "$log_file" 2>&1
             
             if [ "$DRY_RUN" = true ]; then
                 deploy_cmd="cd $TEMP_DIR && NIXPKGS_ALLOW_UNFREE=1 nix build .#darwinConfigurations.$host.system --impure && echo '' && echo 'Package changes:' && nvd diff /run/current-system $TEMP_DIR/result 2>/dev/null || echo '  (nvd not available or no current system to compare)'"
@@ -243,7 +243,7 @@ deploy_host() {
             TEMP_DIR="/tmp/nixos-config"
             rm -rf "$TEMP_DIR" 2>/dev/null || true
             mkdir -p "$TEMP_DIR"
-            rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "$TEMP_DIR/" >> "$log_file" 2>&1
+            rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "$TEMP_DIR/" >> "$log_file" 2>&1
 
             # Special handling for hal9000 PixInsight package
             if [ "$HOST_LOWER" = "hal9000" ]; then
@@ -276,7 +276,7 @@ deploy_host() {
         if echo "$DARWIN_HOSTS" | grep -q "^${host}$"; then
             # Darwin remote deployment
             TEMP_DIR="/private/tmp/nixos-config"
-            rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "jamesbrink@$host:$TEMP_DIR/" >> "$log_file" 2>&1
+            rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "jamesbrink@$host:$TEMP_DIR/" >> "$log_file" 2>&1
 
             if [ "$DRY_RUN" = true ]; then
                 deploy_cmd="ssh jamesbrink@$host 'cd $TEMP_DIR && NIXPKGS_ALLOW_UNFREE=1 nix build .#darwinConfigurations.$host.system --impure && echo \"\" && echo \"Package changes:\" && (nvd diff /run/current-system $TEMP_DIR/result 2>/dev/null || echo \"  (nvd not available)\")'"
@@ -291,7 +291,7 @@ deploy_host() {
             echo "[Building on $BUILDER for $host]" >> "$log_file"
 
             # Rsync flake to hal9000 (builder)
-            rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "root@$BUILDER:$TEMP_DIR/" >> "$log_file" 2>&1
+            rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "root@$BUILDER:$TEMP_DIR/" >> "$log_file" 2>&1
 
             if [ "$DRY_RUN" = true ]; then
                 deploy_cmd="ssh root@$BUILDER 'cd $TEMP_DIR && NIXPKGS_ALLOW_UNFREE=1 nix build .#nixosConfigurations.$host.config.system.build.toplevel --impure && echo \"\" && echo \"Build for $host completed on $BUILDER\" && echo \"Store path:\" && readlink -f $TEMP_DIR/result'"
@@ -303,7 +303,7 @@ deploy_host() {
         else
             # NixOS remote deployment
             TEMP_DIR="/tmp/nixos-config"
-            rsync -avz --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "root@$host:$TEMP_DIR/" >> "$log_file" 2>&1
+            rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' "$FLAKE_DIR/" "root@$host:$TEMP_DIR/" >> "$log_file" 2>&1
 
             # Special handling for hal9000 PixInsight package
             if [ "$HOST_LOWER" = "hal9000" ]; then

@@ -50,7 +50,7 @@ else
   if nix eval --json .#darwinConfigurations."$HOST"._type 2>/dev/null >/dev/null; then
     # Darwin host - use regular user
     # Copy the flake to the remote darwin server and test there
-    rsync -avz --exclude '.git' --exclude 'result' . jamesbrink@"$HOST":/private/tmp/nixos-config/
+    rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude 'result' . jamesbrink@"$HOST":/private/tmp/nixos-config/
     echo "Note: darwin doesn't support dry-activate. Building configuration instead..."
     ssh jamesbrink@"$HOST" "cd /private/tmp/nixos-config && NIXPKGS_ALLOW_UNFREE=1 nix build .#darwinConfigurations.$HOST.system --impure"
     # Show package changes with nvd
@@ -60,7 +60,7 @@ else
   else
     # NixOS host - use root
     # Copy the flake to the remote NixOS server and test there
-    rsync -avz --exclude '.git' --exclude 'result' . root@"$HOST":/tmp/nixos-config/
+    rsync -avz --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude 'result' . root@"$HOST":/tmp/nixos-config/
     # Build first to show nvd diff
     ssh root@"$HOST" "cd /tmp/nixos-config && NIXPKGS_ALLOW_UNFREE=1 nixos-rebuild build --flake .#$HOST --impure"
     # Show package changes with nvd

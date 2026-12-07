@@ -31,7 +31,7 @@ fi
 STAGING=/private/tmp/nixos-config
 echo "Staging repo (with submodules) to $STAGING..."
 mkdir -p "$STAGING"
-rsync -az --delete --exclude '.git' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . "$STAGING/"
+rsync -az --delete --no-perms --executability --exclude '.git' --exclude '.direnv' --exclude '.gitignore' --exclude '.gitmodules' --exclude 'result' . "$STAGING/"
 
 # Check if host is Darwin or NixOS
 if nix eval --json .#darwinConfigurations."$HOST"._type 2>/dev/null >/dev/null; then
