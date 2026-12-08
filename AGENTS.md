@@ -43,7 +43,7 @@ When adding an external flake to a host, three things must be wired in `flake.ni
 2. Add `<flake>.nixosModules.default` (or `darwinModules.default`) to the host's `modules` list
 3. Add `<flake>.overlays.default` to the host's `nixpkgs.overlays` list
 
-Then configure the service in the host's `default.nix`. See hal9000 (comfyui, invokeai, ai-toolkit, zerobyte, mold) and bender (invokeai, ai-toolkit) as reference.
+Then configure the service in the host's `default.nix`. See hal9000 (comfyui, invokeai, ai-toolkit, mold) and bender (invokeai, ai-toolkit) as reference.
 
 ### Key Patterns
 
@@ -79,6 +79,14 @@ hal9000 (NixOS 26.11) autologins into the "Omarchy" session from the `nixarchy` 
 - Omarchy-owned, mutable user files (not in git): `~/.config/hypr/*.lua` (e.g. `monitors.lua` pins DP-1 at 7680x2160@120) and `~/.config/omarchy/shell.toml` (`[font] base-size = 24` doubles the bar/menus).
 - Live debugging: copy `PATH`, `OMARCHY_PATH`, `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` from the running `quickshell` process, then drive panels with `omarchy-shell <target> <method>`. `hyprctl dispatch` takes Lua (`hl.dsp.*`) in this session.
 - Hyprland 0.53+ config (legacy session) uses `match:` window rules and `layoutmsg` for `togglesplit`/`splitratio`; HM `configType = "hyprlang"` is pinned because HM 26.05+ defaults to Lua.
+
+### Zerobyte backups (hal9000)
+
+`services.zerobyte` uses the nixpkgs module, running as root with `CAP_DAC_READ_SEARCH` and `CAP_DAC_OVERRIDE` added back (without them restic silently skips other users' private files). The only repository is `/mnt/storage20tb/zerobyte/2-eog` on the USB drive. Schedules, retention and excludes (models, caches and venvs are excluded) live in zerobyte's sqlite DB, not Nix. See [docs/zerobyte.md](docs/zerobyte.md).
+
+### Manual (non-Nix) installs
+
+The Antigravity CLI (`agy`), the Rex server on hal9000, Rex for Mac, omp and Claude Code are installed with vendor installers into `~/.local/bin` (or `/Applications`), not Nix. Rebuilds don't touch them. Install, login and upgrade steps are in [docs/manual-installs.md](docs/manual-installs.md).
 
 ### Container pruning
 
