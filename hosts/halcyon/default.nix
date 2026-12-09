@@ -134,7 +134,7 @@
   # Additional Homebrew packages specific to this host
   homebrew = {
     brews = [
-      "cloudflare-wrangler"
+      "wrangler"
       "cocoapods"
       "ffmpeg"
       "imagemagick"
