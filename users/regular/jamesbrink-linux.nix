@@ -346,6 +346,13 @@ in
     mode = "0600";
   };
 
+  age.secrets."claude-quantierra2" = {
+    file = "${effectiveSecretsPath}/jamesbrink/claude-quantierra2.age";
+    owner = "jamesbrink";
+    group = "users";
+    mode = "0600";
+  };
+
   age.secrets."openrouter-key" = {
     file = "${effectiveSecretsPath}/jamesbrink/openrouter-key.age";
     owner = "jamesbrink";
@@ -556,6 +563,26 @@ in
       })\"" > /home/jamesbrink/.config/environment.d/claude-quantierra-token.sh
       chmod 600 /home/jamesbrink/.config/environment.d/claude-quantierra-token.sh
       chown jamesbrink:users /home/jamesbrink/.config/environment.d/claude-quantierra-token.sh
+    '';
+  };
+
+  systemd.services.claude-quantierra2-token-setup = {
+    description = "Setup Claude Quantierra 2 OAuth token environment";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "agenix.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      User = "jamesbrink";
+    };
+    script = ''
+      # Read the Claude Quantierra 2 token and create a shell source file
+      mkdir -p /home/jamesbrink/.config/environment.d
+      echo "export CLAUDE_CODE_OAUTH_TOKEN_QUANTIERRA2=\"$(cat ${
+        config.age.secrets."claude-quantierra2".path
+      })\"" > /home/jamesbrink/.config/environment.d/claude-quantierra2-token.sh
+      chmod 600 /home/jamesbrink/.config/environment.d/claude-quantierra2-token.sh
+      chown jamesbrink:users /home/jamesbrink/.config/environment.d/claude-quantierra2-token.sh
     '';
   };
 

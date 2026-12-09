@@ -74,24 +74,26 @@ agenix -e jamesbrink/aws/credentials.age
 ## Claude Code profiles
 
 `claude-profile` is available in Bash and Zsh. Select `primary` / `1`,
-`secondary` / `2`, or `quantierra` / `3`; all three use Claude Code OAuth
-tokens. `api` selects the separate Anthropic API key, `none` clears active
+`secondary` / `2`, `quantierra` / `3`, or `quantierra2` / `4`; all four use
+Claude Code OAuth tokens. `api` selects the separate Anthropic API key, `none` clears active
 credentials, and `status` shows the active profile. Every host starts
 shells without credentials.
 
 - `secrets/jamesbrink/claude-primary.age`
 - `secrets/jamesbrink/claude-secondary.age`
 - `secrets/jamesbrink/claude-quantierra.age`
+- `secrets/jamesbrink/claude-quantierra2.age`
 
-All three use the `allKeys` recipients in `secrets/secrets.nix`. Darwin
+All four use the `allKeys` recipients in `secrets/secrets.nix`. Darwin
 (including slim profiles) and Linux deploy them as owner-only (`0600`) secrets
 and generate matching token files in `~/.config/environment.d/`.
 
-To populate or rotate the Quantierra secret, enter the account's Claude Code
+To populate or rotate a Quantierra secret, enter the account's Claude Code
 OAuth token (not an Anthropic API key):
 
 ```bash
 scripts/secrets-edit.sh jamesbrink/claude-quantierra
+scripts/secrets-edit.sh jamesbrink/claude-quantierra2
 ```
 
 Save only the token as the secret contents. Commit the secret and its recipient

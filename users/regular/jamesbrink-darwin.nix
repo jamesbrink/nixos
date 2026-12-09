@@ -163,6 +163,13 @@ in
     mode = "0600";
   };
 
+  age.secrets."claude-quantierra2" = {
+    file = "${secretsPath}/jamesbrink/claude-quantierra2.age";
+    owner = "jamesbrink";
+    group = "staff";
+    mode = "0600";
+  };
+
   age.secrets."openrouter-key" = {
     file = "${secretsPath}/jamesbrink/openrouter-key.age";
     owner = "jamesbrink";
@@ -339,10 +346,19 @@ in
         echo "# Claude Quantierra token not yet available from agenix" > /Users/jamesbrink/.config/environment.d/claude-quantierra-token.sh
       fi
 
+      if [[ -f ${config.age.secrets."claude-quantierra2".path} ]]; then
+        echo "export CLAUDE_CODE_OAUTH_TOKEN_QUANTIERRA2=\"\$(cat ${
+          config.age.secrets."claude-quantierra2".path
+        })\"" > /Users/jamesbrink/.config/environment.d/claude-quantierra2-token.sh
+      else
+        echo "# Claude Quantierra 2 token not yet available from agenix" > /Users/jamesbrink/.config/environment.d/claude-quantierra2-token.sh
+      fi
+
       # Fix permissions
       chmod 600 /Users/jamesbrink/.config/environment.d/claude-primary-token.sh
       chmod 600 /Users/jamesbrink/.config/environment.d/claude-secondary-token.sh
       chmod 600 /Users/jamesbrink/.config/environment.d/claude-quantierra-token.sh
+      chmod 600 /Users/jamesbrink/.config/environment.d/claude-quantierra2-token.sh
     '
     echo "Claude Code OAuth tokens deployed to /Users/jamesbrink/.config/environment.d/"
 
