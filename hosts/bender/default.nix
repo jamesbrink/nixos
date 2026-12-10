@@ -89,17 +89,4 @@
   #   enable = true;
   #   user = "jamesbrink";
   # };
-
-  # AI Toolkit training service
-  services.ai-toolkit = {
-    enable = true;
-    # The flake's own pinned nixpkgs, as on hal9000: unstable marks gradio
-    # broken on aarch64-darwin.
-    package = inputs.ai-toolkit.packages.aarch64-darwin.ui;
-    user = "jamesbrink";
-    secrets = {
-      claudeOauthTokenFile = config.age.secrets."claude-secondary".path;
-      hfTokenFile = config.age.secrets."huggingface-token".path;
-    };
-  };
 }

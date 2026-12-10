@@ -43,7 +43,7 @@ When adding an external flake to a host, three things must be wired in `flake.ni
 2. Add `<flake>.nixosModules.default` (or `darwinModules.default`) to the host's `modules` list
 3. Add `<flake>.overlays.default` to the host's `nixpkgs.overlays` list
 
-Then configure the service in the host's `default.nix`. See hal9000 (comfyui, invokeai, ai-toolkit, mold) and bender (invokeai, ai-toolkit) as reference.
+Then configure the service in the host's `default.nix`. See hal9000 (comfyui, invokeai, ai-toolkit, mold) and bender (invokeai) as reference.
 
 ### Key Patterns
 
