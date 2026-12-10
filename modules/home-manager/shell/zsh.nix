@@ -200,7 +200,7 @@ in
       fi
 
       # Source environment files (with race condition protection)
-      for env_file in github-token infracost-api-key pypi-token deadmansnitch-api-key claude-primary-token claude-secondary-token claude-quantierra-token claude-quantierra2-token openrouter-key huggingface-token cloudflare-token; do
+      for env_file in github-token infracost-api-key pypi-token deadmansnitch-api-key claude-primary-token claude-secondary-token claude-quantierra-token claude-quantierra2-token claude-quantierra-brady-token openrouter-key huggingface-token cloudflare-token; do
         if [[ -f ~/.config/environment.d/$env_file.sh ]]; then
           source ~/.config/environment.d/$env_file.sh 2>/dev/null || true
         fi
@@ -276,6 +276,12 @@ in
             export CLAUDE_CURRENT_PROFILE="quantierra2"
             echo "Switched to Claude Quantierra 2 account (OAuth)"
             ;;
+          quantierra-brady|5)
+            unset ANTHROPIC_API_KEY
+            export CLAUDE_CODE_OAUTH_TOKEN="$CLAUDE_CODE_OAUTH_TOKEN_QUANTIERRA_BRADY"
+            export CLAUDE_CURRENT_PROFILE="quantierra-brady"
+            echo "Switched to Claude Quantierra Brady account (OAuth)"
+            ;;
           api)
             unset CLAUDE_CODE_OAUTH_TOKEN
             if [[ -f ~/.config/environment.d/anthropic-key.sh ]]; then
@@ -297,7 +303,7 @@ in
             echo "API key:  $([[ -n "''${ANTHROPIC_API_KEY:-}" ]] && echo "set (...''${ANTHROPIC_API_KEY: -8})" || echo "unset")"
             ;;
           ""|*)
-            echo "Usage: claude-profile {primary|secondary|quantierra|quantierra2|api|none|status|1|2|3|4|s|0}"
+            echo "Usage: claude-profile {primary|secondary|quantierra|quantierra2|quantierra-brady|api|none|status|1|2|3|4|5|s|0}"
             echo ""
             echo "Profile:  ''${CLAUDE_CURRENT_PROFILE:-none}"
             echo "OAuth:    $([[ -n "''${CLAUDE_CODE_OAUTH_TOKEN:-}" ]] && echo "set (...''${CLAUDE_CODE_OAUTH_TOKEN: -8})" || echo "unset")"
@@ -308,7 +314,7 @@ in
       }
 
       # Every host starts with NO Claude profile (credentials unset) — run
-      # `claude-profile {primary|secondary|quantierra|quantierra2|api}` to pick one per shell.
+      # `claude-profile {primary|secondary|quantierra|quantierra2|quantierra-brady|api}` to pick one per shell.
       unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY CLAUDE_CURRENT_PROFILE
 
       # Open remote directory in local VS Code via Remote-SSH
