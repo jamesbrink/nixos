@@ -120,6 +120,12 @@
       url = "github:nix-community/bun2nix";
       inputs.nixpkgs.follows = "nixos-unstable";
     };
+    factory-worker-setup = {
+      # Private repo (quantierra/factory-worker-setup), so SSH as for entropy. Its NixOS module is the ad hoc
+      # installer for any Linux host; hal9000 imports it with no lane (hosts/hal9000/factory-adhoc.nix).
+      url = "git+ssh://git@github.com/quantierra/factory-worker-setup?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     entropy = {
       # Private repo: `github:` cannot fetch it without a token, so use SSH.
       # Carries its own overlay via nixosModules.default, so `pkgs.entropy`
@@ -995,6 +1001,7 @@
             invokeai.nixosModules.default
             ai-toolkit.nixosModules.default
             ./hosts/hal9000/default.nix
+            inputs.factory-worker-setup.nixosModules.default
             mold.nixosModules.default
             entropy.nixosModules.default
 

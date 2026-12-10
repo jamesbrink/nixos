@@ -426,6 +426,27 @@
         "url": "ssh://git@github.com/urandomio/entropy"
       }
     },
+    "factory-worker-setup": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796947320,
+        "narHash": "sha256-TRwvWKJ2YcSqcAk/DJJ0GN7yITHRBsdihr2bfpqSLLc=",
+        "ref": "main",
+        "rev": "296af47efc46e34b9c7deb1c2bd50ff92b92f529",
+        "revCount": 32,
+        "type": "git",
+        "url": "ssh://git@github.com/quantierra/factory-worker-setup"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "ssh://git@github.com/quantierra/factory-worker-setup"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -2318,6 +2339,7 @@
         "devshell": "devshell_2",
         "disko": "disko",
         "entropy": "entropy",
+        "factory-worker-setup": "factory-worker-setup",
         "home-manager": "home-manager",
         "home-manager-unstable": "home-manager-unstable",
         "homebrew-bundle": "homebrew-bundle",
