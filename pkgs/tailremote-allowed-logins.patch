@@ -1,0 +1,48 @@
+diff --git a/linux/src/host/tr_host_http.c b/linux/src/host/tr_host_http.c
+index d0b7cb8..dc19d20 100644
+--- a/linux/src/host/tr_host_http.c
++++ b/linux/src/host/tr_host_http.c
+@@ -7,6 +7,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <strings.h>
+ 
+ #define TR_AUTH_MAX_FAILS            5
+ #define TR_AUTH_WINDOW_MS            60000ULL
+@@ -69,6 +70,24 @@ static bool is_tailnet_ip(const char *ip) {
+     return false;
+ }
+ 
++/* TAILREMOTE_ALLOWED_LOGINS: space-separated Tailscale logins that may connect.
++ * Unset means everyone on the tailnet. Tailscale Serve sets the header itself and
++ * drops any client-supplied copy; tagged devices have no login and are refused. */
++static bool is_allowed_login(const tailhttp_req_t *req) {
++    const char *allowed = getenv("TAILREMOTE_ALLOWED_LOGINS");
++    if (!allowed) return true;
++    const char *login = tailhttp_header(req, "Tailscale-User-Login");
++    size_t len = login ? strlen(login) : 0;
++    if (len == 0 || strchr(login, ' ')) return false;
++    while (*allowed) {
++        size_t n = strcspn(allowed, " ");
++        if (n == len && strncasecmp(allowed, login, n) == 0) return true;
++        allowed += n;
++        while (*allowed == ' ') ++allowed;
++    }
++    return false;
++}
++
+ static int auth_rate_limit_retry_after(tr_host_t *host, const char *ip) {
+     uint64_t now = tr_host_now_ms();
+     int retry_after = 0;
+@@ -367,6 +386,10 @@ static void host_handle_request(tr_host_t *host, tailhttp_conn_t *conn,
+             tailhttp_send_error(conn, 403, "Unknown host.", NULL, false);
+             return;
+         }
++        if (!is_allowed_login(req)) {
++            tailhttp_send_error(conn, 403, "This Tailscale account is not allowed.", NULL, false);
++            return;
++        }
+     }
+ 
+     /* Enforce Origin match on state-changing API requests */

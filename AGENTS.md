@@ -80,6 +80,10 @@ hal9000 (NixOS 26.11) autologins into the "Omarchy" session from the `nixarchy` 
 - Live debugging: copy `PATH`, `OMARCHY_PATH`, `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` from the running `quickshell` process, then drive panels with `omarchy-shell <target> <method>`. `hyprctl dispatch` takes Lua (`hl.dsp.*`) in this session.
 - Hyprland 0.53+ config (legacy session) uses `match:` window rules and `layoutmsg` for `togglesplit`/`splitratio`; HM `configType = "hyprlang"` is pinned because HM 26.05+ defaults to Lua.
 
+### TailRemote (hal9000)
+
+`services.tailremote` (`modules/services/tailremote.nix`, package in `pkgs/tailremote.nix`) shares the Omarchy desktop with any browser on the tailnet at `https://hal9000.tail3acca.ts.net:7443`. The user unit `tailremote-host` captures the session and listens on loopback 7442; the system unit `tailremote-serve` publishes it with `tailscale serve`. TailRemote has no login of its own, so `allowedLogins` (a local patch) limits it to James's Tailscale account; other accounts and tagged devices get a 403. Upstream has no Nix package and its updater does nothing on NixOS, so upgrade by bumping `version` and `hash`. Check it with `tailremote status` and `journalctl --user -u tailremote-host`.
+
 ### Zerobyte backups (hal9000)
 
 `services.zerobyte` uses the nixpkgs module, running as root with `CAP_DAC_READ_SEARCH` and `CAP_DAC_OVERRIDE` added back (without them restic silently skips other users' private files). The only repository is `/mnt/storage20tb/zerobyte/2-eog` on the USB drive. Schedules, retention and excludes (models, caches and venvs are excluded) live in zerobyte's sqlite DB, not Nix. See [docs/zerobyte.md](docs/zerobyte.md).

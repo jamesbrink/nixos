@@ -45,6 +45,7 @@ in
     ../../profiles/keychron/default.nix
     ../../modules/services/diffusiongemma
     ../../modules/services/strata
+    ../../modules/services/tailremote.nix
     ../../modules/services/mold-local-client.nix
     ../../modules/services/mold-discord-auth.nix
     ../../modules/services/k3s.nix
@@ -1599,6 +1600,14 @@ in
     authKeyFile = "${config.age.secrets."hal9000-tailscale".path}";
     # Lets Omarchy's Tailscale bar panel toggle/switch without sudo
     extraSetFlags = [ "--operator=jamesbrink" ];
+  };
+
+  # Omarchy desktop in a browser: https://hal9000.tail3acca.ts.net:7443
+  services.tailremote = {
+    enable = true;
+    user = "jamesbrink";
+    # Not the whole tailnet: a viewer gets full control of the desktop.
+    allowedLogins = [ "brink.james@gmail.com" ];
   };
 
   # pgweb service configuration
