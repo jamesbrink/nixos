@@ -182,7 +182,13 @@ in
           ])
           (_: {
             text = "[Desktop Entry]\nType=Application\nHidden=true\n";
-          });
+          })
+        // {
+          # Hyprchroma replaces this link with a file importing its colors, so
+          # every activation found a foreign file and, once gtk.css.backup
+          # existed, failed. Overwrite it; Hyprchroma adds its import again.
+          "gtk-4.0/gtk.css".force = true;
+        };
 
       # No HEY: hide its webapp launcher (keybindings are unbound in the
       # Omarchy-owned ~/.config/hypr/bindings.lua).
