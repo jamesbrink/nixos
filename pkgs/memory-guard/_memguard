@@ -1,0 +1,11 @@
+#compdef memguard
+
+local -a commands=(
+  'status:is it running, how memory is, what it watches'
+  'start:start the memory guard'
+  'stop:stop it until started again or a reboot'
+  'restart:stop it, then start it'
+  'log:show the log and follow it'
+)
+
+(( CURRENT == 2 )) && _describe 'command' commands

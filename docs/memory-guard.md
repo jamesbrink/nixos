@@ -19,9 +19,11 @@ The defaults cover Rust: `cargo`, `cargo-*`, `rustc`, `rustdoc`, `rust-lld`, `cl
 ## Checking on it
 
 ```bash
-tail /var/log/memory-guard.log   # what it paused, killed and resumed, and the readings behind it
-memory-guard-status              # memory now, and the processes on the allowlist
-sudo launchctl print system/org.nixos.memory-guard | grep -E 'state|pid'
+memguard           # is it running, how memory is, what it watches, what it did last
+memguard log       # follow the log: every pause, kill and resume, and the readings behind it
+memguard stop      # until `memguard start` or a reboot
+memguard start
+memguard restart
 ```
 
 A paused job shows state `T` in `ps`. In an interactive shell it looks suspended, and it carries on in the background once resumed. The guard resumes only what it paused itself. It resumes everything when it stops, and keeps its list in shared memory so that a restart after a crash can do the same.

@@ -21,8 +21,15 @@ let
     ++ flags "--path" cfg.extraPaths
     ++ flags "--uid" (map toString cfg.uids)
     ++ lib.optional cfg.cargoTargets "--cargo-targets";
-  status = pkgs.writeShellScriptBin "memory-guard-status" ''
-    exec ${lib.escapeShellArgs ([ (lib.getExe package) ] ++ allowlist ++ [ "--list" ])}
+  # Status, start, stop and log, with zsh completion.
+  memguard = pkgs.runCommand "memguard" { nativeBuildInputs = [ pkgs.installShellFiles ]; } ''
+    install -Dm755 ${
+      pkgs.replaceVars ../../pkgs/memory-guard/memguard.sh {
+        inherit (pkgs) bash;
+        list = lib.escapeShellArgs ([ (lib.getExe package) ] ++ allowlist ++ [ "--list" ]);
+      }
+    } $out/bin/memguard
+    installShellCompletion --zsh --name _memguard ${../../pkgs/memory-guard/_memguard}
   '';
 in
 {
@@ -78,7 +85,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [ status ];
+    environment.systemPackages = [ memguard ];
 
     launchd.daemons.memory-guard = {
       command = lib.escapeShellArgs (
