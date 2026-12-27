@@ -15,6 +15,7 @@
     # ../../profiles/darwin/tiling.nix # Tiling window manager (yabai + SketchyBar) - disabled, re-enable when needed
     ../../modules/darwin/packages.nix
     ../../modules/darwin/dock.nix
+    ../../modules/darwin/memory-guard.nix
     ../../modules/ssh-keys.nix
     ../../users/regular/jamesbrink-darwin.nix
     ../../modules/shared-packages/python.nix
@@ -32,6 +33,18 @@
       spawn = "same-dir";
       permissionMode = "acceptEdits";
     };
+  };
+
+  # Pause, then kill, runaway Rust and Downrange jobs before they freeze the Mac.
+  services.memory-guard = {
+    enable = true;
+    extraNames = [
+      "downrange*"
+      "dr_*"
+    ];
+    # Agents copy the game binary to `player` for captures.
+    extraPaths = [ "/Volumes/DownrangeWork/*/player" ];
+    uids = [ 501 ]; # jamesbrink
   };
 
   # Home-manager configuration

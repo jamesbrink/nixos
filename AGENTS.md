@@ -96,6 +96,10 @@ The Antigravity CLI (`agy`), the Rex server on hal9000, Rex for Mac, omp and Cla
 
 `modules/container-prune.nix` (`local.containerPrune.enable`, on hal9000, alienware and the n100s) runs weekly `system prune --all --filter until=336h` for Docker, system Podman, and each user's rootless Podman store (a `systemd.user` timer). Running containers, their images and volumes are kept; tune with `local.containerPrune.olderThanDays`.
 
+### Memory guard (halcyon)
+
+`services.memory-guard` (`modules/darwin/memory-guard.nix`, `pkgs/memory-guard`) is a root launchd daemon that pauses, then kills, allowlisted jobs (Rust builds and Downrange) before macOS runs out of memory and reboots. If a build on halcyon stops or dies with signal 9, check `/var/log/memory-guard.log` first. See [docs/memory-guard.md](docs/memory-guard.md).
+
 ### PostgreSQL 17 (hal9000)
 
 Plain upstream `services.postgresql` for misc dev work: port 5432, trust auth from localhost/LAN/Tailscale, data on the `storage-fast/postgresql` ZFS dataset at `/var/lib/postgresql`. Connect with `psql -h hal9000` (superuser `jamesbrink` or `postgres`).
