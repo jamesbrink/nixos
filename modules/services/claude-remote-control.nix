@@ -235,6 +235,8 @@ in
               Restart = "always";
               RestartSec = 10;
               KillMode = "mixed";
+              ManagedOOMPreference = "omit";
+              OOMScoreAdjust = 100;
             };
           }
         ) cfg.servers;

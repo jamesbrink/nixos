@@ -56,6 +56,7 @@ in
     ../../modules/services/samba-server.nix
     ../../modules/services/internal-dns
     ../../modules/services/claude-remote-control.nix
+    ../../modules/services/oom-protect.nix
     # Quantierra ad hoc lanes: factory-worker-setup's NixOS module, configured with no lane (docs/qre-ci-runners.md).
     ./factory-adhoc.nix
     # Quantierra dev database: prod copy from pgBackRest on the 20 TB disk (docs/qre-devdb.md).
@@ -109,6 +110,7 @@ in
   boot = {
     # Enable aarch64-linux emulation for building ARM Docker images
     binfmt.emulatedSystems = [ "aarch64-linux" ];
+    tmp.cleanOnBoot = true;
 
     kernelParams = [
       "audit=0"
@@ -231,6 +233,48 @@ in
     MemorySwapMax = "4G";
   };
   environment.variables.NIX_REMOTE = "daemon";
+
+  # Replace nixarchy's systemd-oomd (which kills whole user app.slice cgroups
+  # such as rex terminals under swap pressure) with earlyoom + oom-protect so
+  # individual runaway builds are killed while Antigravity, Codex, and Claude
+  # stay protected (without letting their spawned child builds inherit immunity).
+  systemd.oomd.enable = lib.mkForce false;
+  systemd.user.units."app.slice".enable = lib.mkForce false;
+
+  services.earlyoom = {
+    enable = true;
+    freeMemThreshold = 5;
+    freeMemKillThreshold = 2;
+    freeSwapThreshold = 10;
+    freeSwapKillThreshold = 5;
+    reportInterval = 0;
+    extraArgs = [
+      # Ignore coding agents and core desktop/SSH processes. Claude's native
+      # binary sets comm to its version string (e.g. "2.1.354"), which
+      # services.oom-protect handles via exe matching + oom_score_adj = -900.
+      "--ignore"
+      "^(agy|antigravity|claude|codex|codex-code-mode|rex|sshd|Hyprland|quickshell)$"
+    ];
+  };
+
+  services.oom-protect = {
+    enable = true;
+    scoreAdjust = -900;
+    exePatterns = [
+      "/home/jamesbrink/.local/bin/agy"
+      "/home/jamesbrink/.gemini/antigravity-cli/*"
+      "/home/jamesbrink/.local/bin/claude"
+      "/home/jamesbrink/.local/share/claude/versions/*"
+      "/home/jamesbrink/.npm-global/lib/node_modules/@openai/codex/*"
+    ];
+    commPatterns = [
+      "agy"
+      "antigravity"
+      "claude"
+      "codex"
+      "codex-code-mode"
+    ];
+  };
 
   services.zfs = {
     autoScrub.enable = true;
