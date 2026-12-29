@@ -80,7 +80,6 @@ in
         ll = lib.mkForce "ls -la";
         la = lib.mkForce "ls -la";
         lt = lib.mkForce "ls -ltr";
-        cleanup = lib.mkForce "nix-collect-garbage -d";
       };
 
       # Root prompt customization

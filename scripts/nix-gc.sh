@@ -44,10 +44,23 @@ set -e
 BEFORE=$(df -k /nix/store 2>/dev/null | tail -1 | awk '{print $4}')
 nix-collect-garbage -d >/dev/null 2>&1 || true
 rm -rf "$HOME/.cache/nix"
+GC_ROOT='
+for dir in /home/*/.local/state/nix/profiles /Users/*/.local/state/nix/profiles /nix/var/nix/profiles/per-user/*; do
+    [ -d "$dir" ] || continue
+    for p in "$dir"/*; do
+        [ -L "$p" ] || continue
+        case "$p" in
+            *-link) continue ;;
+        esac
+        nix-env --profile "$p" --delete-generations old >/dev/null 2>&1 || true
+    done
+done
+nix-collect-garbage -d
+'
 if [ "$(id -u)" = "0" ]; then
-    nix-collect-garbage -d
+    bash -c "$GC_ROOT"
 else
-    sudo nix-collect-garbage -d
+    sudo bash -c "$GC_ROOT"
 fi
 EOF
     if [ "$OPTIMISE" = 1 ]; then

@@ -8,6 +8,48 @@
 
 let
   homeDir = config.home.homeDirectory;
+
+  # Clean both per-user Nix profiles (including home-manager / nix profile
+  # generations) and system profiles, then run a full store GC. Running only
+  # `sudo nix-collect-garbage -d` leaves user generations rooted in
+  # ~/.local/state/nix/profiles and /nix/var/nix/profiles/per-user/*.
+  nixCleanup = pkgs.writeShellScript "nix-cleanup" ''
+    set -euo pipefail
+    export PATH="$PATH:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin"
+
+    before=$(df -k /nix/store 2>/dev/null | tail -1 | awk '{print $4}')
+
+    if [ "$(id -u)" != "0" ]; then
+      nix-collect-garbage -d || true
+      rm -rf "$HOME/.cache/nix"
+    fi
+
+    gc_all='
+      export PATH="$PATH:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin"
+      for dir in /home/*/.local/state/nix/profiles /Users/*/.local/state/nix/profiles /nix/var/nix/profiles/per-user/*; do
+        [ -d "$dir" ] || continue
+        for p in "$dir"/*; do
+          [ -L "$p" ] || continue
+          case "$p" in
+            *-link) continue ;;
+          esac
+          nix-env --profile "$p" --delete-generations old 2>/dev/null || true
+        done
+      done
+      nix-collect-garbage -d
+    '
+
+    if [ "$(id -u)" = "0" ]; then
+      bash -c "$gc_all"
+    else
+      sudo bash -c "$gc_all"
+    fi
+
+    after=$(df -k /nix/store 2>/dev/null | tail -1 | awk '{print $4}')
+    if [ -n "$before" ] && [ -n "$after" ]; then
+      echo "Disk freed: $(((after - before) / 1024)) MiB"
+    fi
+  '';
 in
 {
   programs.zsh = {
@@ -56,11 +98,7 @@ in
       gd = "git diff";
 
       # System management
-      cleanup =
-        if pkgs.stdenv.hostPlatform.isDarwin then
-          "nix-collect-garbage -d"
-        else
-          "sudo nix-collect-garbage -d";
+      cleanup = "${nixCleanup}";
 
       # Utility aliases
       search = "rg -p --glob '!node_modules/*' $@";
